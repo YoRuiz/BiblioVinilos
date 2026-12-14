@@ -15,8 +15,17 @@ data object LibraryRoute
 @Serializable
 data object WishlistRoute
 
+/** Pestaña Buscar; [query] llega prellenada cuando el código no dio resultados (RF-02). */
 @Serializable
-data object SearchRoute
+data class SearchRoute(val query: String? = null)
+
+/** Ediciones que comparten un código de barras (RF-02). */
+@Serializable
+data class BarcodeResultsRoute(val barcode: String)
+
+/** Ficha de una edición del catálogo (RF-04). */
+@Serializable
+data class ReleaseDetailRoute(val externalId: String)
 
 /** Escáner a pantalla completa, sin barra inferior (RF-01). */
 @Serializable
@@ -30,5 +39,5 @@ enum class TopLevelDestination(
 ) {
     LIBRARY(LibraryRoute, R.string.nav_library, Icons.Rounded.LibraryMusic),
     WISHLIST(WishlistRoute, R.string.nav_wishlist, Icons.Rounded.Favorite),
-    SEARCH(SearchRoute, R.string.nav_search, Icons.Rounded.Search),
+    SEARCH(SearchRoute(), R.string.nav_search, Icons.Rounded.Search),
 }

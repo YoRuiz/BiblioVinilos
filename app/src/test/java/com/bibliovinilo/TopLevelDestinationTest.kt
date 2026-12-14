@@ -12,7 +12,7 @@ class TopLevelDestinationTest {
     @Test
     fun `bottom bar shows library, wishlist and search in order`() {
         assertEquals(
-            listOf(LibraryRoute, WishlistRoute, SearchRoute),
+            listOf(LibraryRoute, WishlistRoute, SearchRoute()),
             TopLevelDestination.entries.map { it.route },
         )
     }

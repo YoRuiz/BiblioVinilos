@@ -1,8 +1,6 @@
 package com.bibliovinilo.ui.navigation
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -14,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -22,14 +19,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.bibliovinilo.R
 import com.bibliovinilo.ui.components.EmptyState
-import com.bibliovinilo.ui.components.PillButton
+import com.bibliovinilo.ui.release.ReleaseDetailScreen
 import com.bibliovinilo.ui.scanner.ScannerScreen
+import com.bibliovinilo.ui.search.BarcodeResultsScreen
+import com.bibliovinilo.ui.search.SearchScreen
 import com.bibliovinilo.ui.theme.BiblioPalette
 
-/** Resultado del escáner para la pantalla de búsqueda. */
-private const val SCANNED_BARCODE_KEY = "scanned_barcode"
+
+/** Pantallas del flujo de búsqueda que mantienen marcada la pestaña Buscar. */
+private val SEARCH_FLOW = listOf(BarcodeResultsRoute::class, ReleaseDetailRoute::class)
 
 @Composable
 fun BiblioViniloNavHost() {
@@ -43,8 +44,11 @@ fun BiblioViniloNavHost() {
         bottomBar = {
             if (showBottomBar) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 TopLevelDestination.entries.forEach { destination ->
-                    val selected = currentDestination?.hierarchy
-                        ?.any { it.hasRoute(destination.route::class) } == true
+                    val selected = currentDestination?.hierarchy?.any { node ->
+                        node.hasRoute(destination.route::class) ||
+                            // Resultados y ficha se abren desde Buscar.
+                            (destination == TopLevelDestination.SEARCH && SEARCH_FLOW.any { node.hasRoute(it) })
+                    } == true
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
@@ -84,32 +88,46 @@ fun BiblioViniloNavHost() {
                 EmptyState(stringResource(R.string.wishlist_empty), labelColor = BiblioPalette.Bubblegum)
             }
             composable<SearchRoute> { entry ->
-                // Provisional hasta T-31/T-32: muestra el último código leído.
-                val lastCode by entry.savedStateHandle.getStateFlow<String?>(SCANNED_BARCODE_KEY, null)
-                    .collectAsStateWithLifecycle()
-                EmptyState(
-                    message = lastCode?.let { stringResource(R.string.search_last_code, it) }
-                        ?: stringResource(R.string.search_placeholder),
-                    labelColor = BiblioPalette.Sky,
-                    action = {
-                        PillButton(
-                            text = stringResource(R.string.search_scan),
-                            onClick = { navController.navigate(ScannerRoute) },
-                            icon = Icons.Rounded.QrCodeScanner,
-                        )
-                    },
+                SearchScreen(
+                    initialQuery = entry.toRoute<SearchRoute>().query,
+                    onScan = { navController.navigate(ScannerRoute) },
                 )
             }
             composable<ScannerRoute> {
                 ScannerScreen(
                     onBarcode = { code ->
-                        navController.previousBackStackEntry?.savedStateHandle?.set(SCANNED_BARCODE_KEY, code)
-                        navController.popBackStack()
+                        navController.navigate(BarcodeResultsRoute(code)) {
+                            popUpTo<ScannerRoute> { inclusive = true }
+                        }
                     },
                     // La búsqueda manual (RF-03) vive en la pestaña Buscar.
-                    onManualSearch = { navController.popBackStack(SearchRoute, inclusive = false) },
+                    onManualSearch = { navController.popBackStack<SearchRoute>(inclusive = false) },
                     onClose = { navController.popBackStack() },
                 )
+            }
+            composable<BarcodeResultsRoute> {
+                BarcodeResultsScreen(
+                    onOpenRelease = { externalId, replaceResults ->
+                        navController.navigate(ReleaseDetailRoute(externalId)) {
+                            // Con un solo resultado el selector no aporta nada: atrás vuelve a Buscar.
+                            if (replaceResults) popUpTo<BarcodeResultsRoute> { inclusive = true }
+                        }
+                    },
+                    onManualSearch = { query ->
+                        navController.navigate(SearchRoute(query)) {
+                            popUpTo<SearchRoute> { inclusive = true }
+                        }
+                    },
+                    onScanAgain = {
+                        navController.navigate(ScannerRoute) {
+                            popUpTo<BarcodeResultsRoute> { inclusive = true }
+                        }
+                    },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable<ReleaseDetailRoute> {
+                ReleaseDetailScreen(onBack = { navController.popBackStack() })
             }
         }
     }

@@ -10,7 +10,28 @@
     <string name="wishlist_empty">Aquí irán los discos que te gustaría tener</string>
     <string name="search_placeholder">Escanea el código de barras de un disco para encontrar su edición</string>
     <string name="search_scan">Escanear código de barras</string>
-    <string name="search_last_code">Último código leído: %1$s</string>
+    <string name="search_field">Artista, título o código</string>
+
+    <string name="action_back">Volver</string>
+    <string name="action_retry">Reintentar</string>
+
+    <string name="results_code">Código %1$s</string>
+    <string name="results_loading">Buscando ediciones…</string>
+    <plurals name="results_count">
+        <item quantity="one">%1$d edición con este código</item>
+        <item quantity="many">%1$d ediciones con este código</item>
+        <item quantity="other">%1$d ediciones con este código</item>
+    </plurals>
+    <string name="results_choose">Elige la tuya: cambian el país, el sello o las particularidades</string>
+    <string name="results_empty">No encontramos ninguna edición con este código. Prueba a buscarla a mano.</string>
+    <string name="results_scan_again">Escanear otro</string>
+
+    <string name="error_offline">Sin conexión. Buscar discos nuevos necesita internet; tu colección sigue disponible.</string>
+    <string name="error_busy">Los catálogos están saturados ahora mismo. Prueba de nuevo en unos segundos.</string>
+    <string name="error_unauthorized">Discogs ha rechazado el acceso. Revisa el token de la app.</string>
+    <string name="error_unavailable">El catálogo no responde ahora mismo. Prueba de nuevo más tarde.</string>
+
+    <string name="release_cover">Portada de %1$s</string>
 
     <string name="scanner_hint">Apunta al código de barras del disco</string>
     <string name="scanner_close">Cerrar escáner</string>
