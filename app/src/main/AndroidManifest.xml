@@ -4,6 +4,10 @@
     <!-- Solo para consultar las APIs de catálogo (P-05). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Escáner de códigos de barras (RF-01). La app funciona sin cámara: búsqueda manual. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+
     <application
         android:name=".BiblioViniloApp"
         android:allowBackup="true"

@@ -18,6 +18,10 @@ data object WishlistRoute
 @Serializable
 data object SearchRoute
 
+/** Escáner a pantalla completa, sin barra inferior (RF-01). */
+@Serializable
+data object ScannerRoute
+
 /** Pestañas de nivel superior, en el orden en que aparecen en la barra inferior. */
 enum class TopLevelDestination(
     val route: Any,

@@ -182,7 +182,7 @@ Definición (cuando se retome):
 | RNF-06 | Accesibilidad: soporte de TalkBack, tamaños de texto del sistema, contraste AA. |
 | RNF-07 | Tema claro/oscuro según el sistema, ambos con la identidad visual de §5 (paleta fija, sin colores dinámicos del sistema). |
 | RNF-08 | Idioma de la interfaz: **solo español** (P-11). Textos en `strings.xml` por práctica estándar de Android, sin traducciones. |
-| RNF-09 | Sin telemetría ni analítica (P-05). |
+| RNF-09 | Sin telemetría ni analítica propias (P-05). Única excepción: las métricas de uso de ML Kit en el escáner (ADR-004). |
 | RNF-10 | Imágenes de portada guardadas localmente al añadir un disco (visibles sin conexión). |
 | RNF-11 | Las actualizaciones de la app se instalan encima de la anterior sin perder datos (misma clave de firma, migraciones de base de datos sin pérdida). |
 | RNF-12 | Compatibilidad: Android 12 (API 31) en adelante; se compila contra el último SDK estable. |

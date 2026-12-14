@@ -21,4 +21,16 @@ class BarcodesTest {
         assertNull(Barcodes.normalize("50999029876131"))
         assertNull(Barcodes.normalize(""))
     }
+
+    @Test
+    fun `check digit is validated for ean-13, upc-a and ean-8`() {
+        assertEquals(true, Barcodes.hasValidCheckDigit("5099902987613"))
+        assertEquals(true, Barcodes.hasValidCheckDigit("5099902988016"))
+        assertEquals(true, Barcodes.hasValidCheckDigit("888751842519"))
+        assertEquals(true, Barcodes.hasValidCheckDigit("4006381333931"))
+        assertEquals(true, Barcodes.hasValidCheckDigit("96385074"))
+        assertEquals(false, Barcodes.hasValidCheckDigit("5099902987614"))
+        assertEquals(false, Barcodes.hasValidCheckDigit("12345"))
+        assertEquals(false, Barcodes.hasValidCheckDigit("50999029876a3"))
+    }
 }

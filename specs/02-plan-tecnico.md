@@ -17,7 +17,7 @@ Al quedar fuera iOS desaparece la principal ventaja de un framework multiplatafo
 | Arquitectura de presentación | MVVM + UDF: `ViewModel` + `StateFlow` |
 | Inyección de dependencias | Hilt |
 | Asincronía | Coroutines + Flow |
-| Escáner | CameraX + ML Kit Barcode Scanning (**modelo empaquetado**: funciona sin depender de Google Play Services) |
+| Escáner | CameraX + ML Kit Barcode Scanning (**modelo empaquetado**: funciona sin depender de Google Play Services). ML Kit envía a Google métricas de uso sin opción de desactivarlas; aceptado en P-05 (ADR-004). Autozoom desactivado. |
 | Base de datos | Room (SQLite) con migraciones exportadas y testeadas |
 | Red | Retrofit + OkHttp + kotlinx.serialization |
 | Imágenes | Coil |

@@ -8,5 +8,22 @@
 
     <string name="library_empty">Tu estantería está esperando su primer disco</string>
     <string name="wishlist_empty">Aquí irán los discos que te gustaría tener</string>
-    <string name="search_placeholder">Pronto podrás escanear o buscar tus vinilos</string>
+    <string name="search_placeholder">Escanea el código de barras de un disco para encontrar su edición</string>
+    <string name="search_scan">Escanear código de barras</string>
+    <string name="search_last_code">Último código leído: %1$s</string>
+
+    <string name="scanner_hint">Apunta al código de barras del disco</string>
+    <string name="scanner_close">Cerrar escáner</string>
+    <string name="scanner_torch_on">Encender linterna</string>
+    <string name="scanner_torch_off">Apagar linterna</string>
+    <string name="scanner_permission_title">Escanear tus discos</string>
+    <string name="scanner_permission_body">BiblioVinilo usa la cámara solo para leer el código de barras de tus vinilos. La imagen se analiza en el móvil y no se guarda ni se envía.</string>
+    <string name="scanner_permission_allow">Permitir cámara</string>
+    <string name="scanner_denied_title">Sin permiso de cámara</string>
+    <string name="scanner_denied_body">Para escanear, activa el permiso de cámara en los Ajustes del sistema. Mientras tanto, puedes buscar el disco a mano.</string>
+    <string name="scanner_ask_again">Volver a pedir permiso</string>
+    <string name="scanner_open_settings">Abrir Ajustes</string>
+    <string name="scanner_manual_search">Buscar a mano</string>
+    <string name="scanner_no_camera_title">Este dispositivo no tiene cámara</string>
+    <string name="scanner_no_camera_body">Puedes buscar tus discos por artista, título o número de catálogo.</string>
 </resources>
