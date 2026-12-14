@@ -8,6 +8,22 @@
 
     <string name="library_empty">Tu estantería está esperando su primer disco</string>
     <string name="wishlist_empty">Aquí irán los discos que te gustaría tener</string>
+    <string name="collection_filter">Buscar en tu colección</string>
+    <string name="collection_filter_clear">Borrar el filtro</string>
+    <plurals name="collection_count">
+        <item quantity="one">%1$s disco</item>
+        <item quantity="many">%1$s discos</item>
+        <item quantity="other">%1$s discos</item>
+    </plurals>
+    <string name="collection_count_filtered">%1$s de %2$s</string>
+    <string name="collection_no_matches">Ningún disco coincide con «%1$s»</string>
+    <string name="sort_artist">Artista</string>
+    <string name="sort_year_asc">Año ↑</string>
+    <string name="sort_year_desc">Año ↓</string>
+    <string name="sort_title">Título</string>
+    <string name="section_decade">Años %1$s</string>
+    <string name="section_no_year">Sin año</string>
+    <string name="various_artists">Varios artistas</string>
     <string name="search_placeholder">Busca por artista o título, por número de catálogo o escanea el código de barras</string>
     <string name="search_scan">Escanear código de barras</string>
     <string name="search_field">Artista o título</string>

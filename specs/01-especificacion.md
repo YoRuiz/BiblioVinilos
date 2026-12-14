@@ -112,7 +112,7 @@ Pantallas independientes para Biblioteca y Wishlist con:
   | Por año | año de la edición, ascendente o descendente | artista, luego título |
   | Alfabético | título del disco A-Z ignorando artículos iniciales | artista |
 - No se ordena ni agrupa por género ni estilo (los géneros siguen visibles en la ficha, RF-04).
-- **Agrupación** con cabeceras de sección según el criterio (letra del artista, año/década, letra del título).
+- **Agrupación** con cabeceras de sección según el criterio (letra del artista, década —"Años 70"— al ordenar por año, letra del título; P-13).
 - **Vistas:**
   - **Estantería** (por defecto): portadas de frente sobre baldas de madera clara, con el vinilo asomando por el lateral de la funda en su color real (ver §5 Identidad visual).
   - **Lista compacta**: miniatura + artista + título + año.

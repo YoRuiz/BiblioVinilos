@@ -80,10 +80,18 @@ class CollectionSortTest {
 
     @Test
     fun `year sections group by year with Sin anio last`() {
-        val sections = all.sectionsFor(CollectionSort.YEAR_ASC)
+        val sections = all.sectionsFor(CollectionSort.YEAR_ASC, YearGrouping.YEAR)
         assertEquals(SectionKey.Year(1965), sections.first().key)
         assertEquals(SectionKey.NoYear, sections.last().key)
         assertEquals(listOf(noYear, bjorkUndated), sections.last().items)
+    }
+
+    // P-13: por defecto, por década.
+    @Test
+    fun `year sections group by decade by default`() {
+        val keys = all.sectionsFor(CollectionSort.YEAR_ASC).map { it.key }
+        assertEquals(SectionKey.Decade(1960), keys.first())
+        assertEquals(SectionKey.NoYear, keys.last())
     }
 
     @Test

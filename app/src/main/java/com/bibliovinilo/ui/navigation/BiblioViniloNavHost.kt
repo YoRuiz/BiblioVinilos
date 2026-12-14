@@ -9,34 +9,39 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.bibliovinilo.R
-import com.bibliovinilo.ui.components.EmptyState
 import com.bibliovinilo.ui.release.ReleaseDetailScreen
 import com.bibliovinilo.ui.scanner.ScannerScreen
 import com.bibliovinilo.ui.search.BarcodeResultsScreen
+import com.bibliovinilo.ui.collection.LibraryScreen
+import com.bibliovinilo.ui.collection.WishlistScreen
 import com.bibliovinilo.ui.search.SearchScreen
 import com.bibliovinilo.ui.search.WorkEditionsScreen
-import com.bibliovinilo.ui.theme.BiblioPalette
 
 
-/** Pantallas del flujo de búsqueda que mantienen marcada la pestaña Buscar. */
-private val SEARCH_FLOW = listOf(BarcodeResultsRoute::class, WorkEditionsRoute::class, ReleaseDetailRoute::class)
 
 @Composable
 fun BiblioViniloNavHost() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    // La pestaña marcada es la última principal visitada: la ficha abierta desde la Biblioteca
+    // deja marcada la Biblioteca, y los resultados y la ficha abiertos desde Buscar, Buscar.
+    // Al cambiar de pestaña se vuelve a la raíz, así que coincide con la pila.
+    var selectedTab by rememberSaveable { mutableStateOf(TopLevelDestination.LIBRARY) }
+    TopLevelDestination.entries.firstOrNull { currentDestination?.hasRoute(it.route::class) == true }
+        ?.let { if (it != selectedTab) selectedTab = it }
     val showBottomBar = currentDestination?.hasRoute(ScannerRoute::class) != true
 
     Scaffold(
@@ -44,11 +49,7 @@ fun BiblioViniloNavHost() {
         bottomBar = {
             if (showBottomBar) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 TopLevelDestination.entries.forEach { destination ->
-                    val selected = currentDestination?.hierarchy?.any { node ->
-                        node.hasRoute(destination.route::class) ||
-                            // Resultados y ficha se abren desde Buscar.
-                            (destination == TopLevelDestination.SEARCH && SEARCH_FLOW.any { node.hasRoute(it) })
-                    } == true
+                    val selected = destination == selectedTab
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
@@ -80,12 +81,11 @@ fun BiblioViniloNavHost() {
             startDestination = LibraryRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
-            // Pantallas provisionales hasta T-32 y T-50.
             composable<LibraryRoute> {
-                EmptyState(stringResource(R.string.library_empty))
+                LibraryScreen(onOpenRelease = { navController.navigate(ReleaseDetailRoute(it)) })
             }
             composable<WishlistRoute> {
-                EmptyState(stringResource(R.string.wishlist_empty), labelColor = BiblioPalette.Bubblegum)
+                WishlistScreen(onOpenRelease = { navController.navigate(ReleaseDetailRoute(it)) })
             }
             composable<SearchRoute> {
                 SearchScreen(

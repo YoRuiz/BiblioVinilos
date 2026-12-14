@@ -19,7 +19,7 @@ sealed interface SectionKey {
     data object NoYear : SectionKey
 }
 
-/** Cómo se agrupan las secciones al ordenar por año. */
+/** Cómo se agrupan las secciones al ordenar por año; por década según P-13. */
 enum class YearGrouping { YEAR, DECADE }
 
 data class Section<T>(val key: SectionKey, val items: List<T>)
@@ -30,7 +30,7 @@ data class Section<T>(val key: SectionKey, val items: List<T>)
  */
 fun <T : Sortable> List<T>.sectionsFor(
     sort: CollectionSort,
-    yearGrouping: YearGrouping = YearGrouping.YEAR,
+    yearGrouping: YearGrouping = YearGrouping.DECADE,
 ): List<Section<T>> {
     val sections = mutableListOf<Section<T>>()
     var currentKey: SectionKey? = null
