@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="wall">#F4EEE6</color>
+    <!-- Amarillo sol: fondo del icono adaptativo -->
+    <color name="launcher_background">#F6C945</color>
 </resources>

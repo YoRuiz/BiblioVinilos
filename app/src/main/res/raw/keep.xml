@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La licencia OFL de DM Sans se mostrará en Ajustes > Acerca de (RF-13): R8 no debe eliminarla. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/ofl_dm_sans" />

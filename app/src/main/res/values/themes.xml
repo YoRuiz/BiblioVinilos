@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Tema de ventana; los colores reales los pone Compose (ui/theme). -->
+    <!-- Tema de ventana; los colores de la UI los pone Compose (ui/theme).
+         Splash nativo de Android 12+ (minSdk 31): fondo pared y el vinilo del logo. -->
     <style name="Theme.BiblioVinilo" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/wall</item>
+        <item name="android:windowSplashScreenBackground">@color/wall</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/launcher_background</item>
     </style>
 </resources>
