@@ -27,6 +27,17 @@
     <string name="collection_got_it">Lo tengo</string>
     <string name="collection_moved_library">«%1$s» ya está en tu biblioteca</string>
     <string name="collection_move_failed">No se ha podido pasar a tu biblioteca</string>
+    <string name="collection_remove">Borrar</string>
+    <string name="collection_remove_confirm">Borrar</string>
+    <string name="collection_remove_cancel">Cancelar</string>
+    <string name="collection_undo">Deshacer</string>
+    <string name="collection_remove_failed">No se ha podido borrar</string>
+    <string name="library_remove_title">¿Borrar de tu biblioteca?</string>
+    <string name="library_remove_text">«%1$s» de %2$s dejará de estar en tu biblioteca. La wishlist no cambia.</string>
+    <string name="library_removed">«%1$s» borrado de tu biblioteca</string>
+    <string name="wishlist_remove_title">¿Borrar de tu wishlist?</string>
+    <string name="wishlist_remove_text">«%1$s» de %2$s dejará de estar en tu wishlist. La biblioteca no cambia.</string>
+    <string name="wishlist_removed">«%1$s» borrado de tu wishlist</string>
     <string name="search_placeholder">Busca por artista o título, por número de catálogo o escanea el código de barras</string>
     <string name="search_scan">Escanear código de barras</string>
     <string name="search_field">Artista o título</string>

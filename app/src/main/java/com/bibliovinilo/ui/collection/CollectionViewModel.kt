@@ -4,12 +4,15 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bibliovinilo.data.db.CollectionList
+import com.bibliovinilo.data.db.CollectionItemEntity
 import com.bibliovinilo.data.repository.CollectionRepository
+import com.bibliovinilo.data.repository.CollectionService
 import com.bibliovinilo.domain.sort.CollectionSort
 import com.bibliovinilo.domain.sort.Section
 import com.bibliovinilo.domain.sort.sectionsFor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +49,11 @@ sealed interface CollectionMessage {
     data class MovedToLibrary(val title: String) : CollectionMessage
 
     data object MoveFailed : CollectionMessage
+
+    /** RF-08: borrado, con «Deshacer» durante unos segundos. */
+    data class Removed(val title: String, val removed: CollectionItemEntity) : CollectionMessage
+
+    data object RemoveFailed : CollectionMessage
 }
 
 /**
@@ -55,9 +63,48 @@ sealed interface CollectionMessage {
 abstract class CollectionViewModel(
     list: CollectionList,
     protected val repository: CollectionRepository,
+    private val service: CollectionService,
     json: Json,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
+
+    private val _pendingRemoval = MutableStateFlow<CollectionItem?>(null)
+
+    /** Disco cuyo borrado espera confirmación (RF-08). */
+    val pendingRemoval: StateFlow<CollectionItem?> = _pendingRemoval.asStateFlow()
+
+    fun requestRemove(item: CollectionItem) {
+        _pendingRemoval.value = item
+    }
+
+    fun cancelRemove() {
+        _pendingRemoval.value = null
+    }
+
+    /** Confirmado: se quita de esta lista (la otra no cambia) y se ofrece «Deshacer». */
+    fun confirmRemove() {
+        val item = _pendingRemoval.value ?: return
+        _pendingRemoval.value = null
+        viewModelScope.launch {
+            try {
+                service.remove(item.releaseId)?.let { show(CollectionMessage.Removed(item.title, it)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                show(CollectionMessage.RemoveFailed)
+            }
+        }
+    }
+
+    /** «Deshacer» pulsado: vuelve a la lista con sus fechas. */
+    fun undoRemove(removed: CollectionItemEntity) {
+        viewModelScope.launch(NonCancellable) { service.undoRemove(removed) }
+    }
+
+    /** El aviso se ha ido sin deshacer: el borrado es definitivo (y se limpian portadas, ADR-005). */
+    fun commitRemoval(removed: CollectionItemEntity) {
+        viewModelScope.launch(NonCancellable) { service.commitRemoval(removed.releaseId) }
+    }
 
     private val _message = MutableStateFlow<CollectionMessage?>(null)
     val message: StateFlow<CollectionMessage?> = _message.asStateFlow()
@@ -111,16 +158,18 @@ fun collectionState(
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
     repository: CollectionRepository,
+    service: CollectionService,
     json: Json,
     savedState: SavedStateHandle,
-) : CollectionViewModel(CollectionList.LIBRARY, repository, json, savedState)
+) : CollectionViewModel(CollectionList.LIBRARY, repository, service, json, savedState)
 
 @HiltViewModel
 class WishlistViewModel @Inject constructor(
     repository: CollectionRepository,
+    service: CollectionService,
     json: Json,
     savedState: SavedStateHandle,
-) : CollectionViewModel(CollectionList.WISHLIST, repository, json, savedState) {
+) : CollectionViewModel(CollectionList.WISHLIST, repository, service, json, savedState) {
 
     /**
      * RF-09 «Lo tengo»: pasa la edición a la Biblioteca conservando su fecha de alta en la

@@ -6,7 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.bibliovinilo.data.db.BiblioDatabase
 import com.bibliovinilo.data.db.CollectionList
+import com.bibliovinilo.data.images.CoverStore
 import com.bibliovinilo.data.repository.CollectionRepository
+import com.bibliovinilo.data.repository.CollectionService
 import com.bibliovinilo.data.repository.ReleaseRepository
 import com.bibliovinilo.data.db.TestData
 import com.bibliovinilo.di.CatalogModule
@@ -15,12 +17,14 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -32,18 +36,25 @@ class WishlistViewModelTest {
     private lateinit var db: BiblioDatabase
     private lateinit var collection: CollectionRepository
     private lateinit var releases: ReleaseRepository
+    private lateinit var service: CollectionService
+    private lateinit var dir: File
 
     @Before
     fun setUp() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), BiblioDatabase::class.java).build()
         collection = CollectionRepository(db, Clock.fixed(Instant.ofEpochMilli(9_000L), ZoneOffset.UTC))
         releases = ReleaseRepository(db.releaseDao())
+        dir = File(ApplicationProvider.getApplicationContext<android.content.Context>().cacheDir, "covers-vm-test")
+        service = CollectionService(releases, collection, CoverStore(dir, OkHttpClient()), CatalogModule.provideJson(), Clock.systemUTC())
     }
 
     @After
-    fun tearDown() = db.close()
+    fun tearDown() {
+        db.close()
+        dir.deleteRecursively()
+    }
 
-    private fun viewModel() = WishlistViewModel(collection, CatalogModule.provideJson(), SavedStateHandle())
+    private fun viewModel() = WishlistViewModel(collection, service, CatalogModule.provideJson(), SavedStateHandle())
 
     private suspend fun CollectionViewModel.loaded(): CollectionState.Loaded =
         withTimeout(5_000) { state.filterIsInstance<CollectionState.Loaded>().first() }
@@ -68,6 +79,31 @@ class WishlistViewModelTest {
         val moved = collection.observeList(CollectionList.LIBRARY).first().single()
         assertEquals(id, moved.release.id)
         assertEquals(9_000L, moved.item.movedToLibraryAt)
+    }
+
+    // RF-08: confirmación antes de borrar y «Deshacer».
+    @Test
+    fun removingAsksFirstAndCanBeUndone() = runBlocking {
+        val id = releases.saveSnapshot(TestData.release(id = "x", externalId = "1"))
+        collection.addToWishlist(id)
+        val wishlist = viewModel()
+        val item = wishlist.loaded().sections.single().items.single()
+
+        wishlist.requestRemove(item)
+        assertEquals(item, wishlist.pendingRemoval.value)
+        wishlist.cancelRemove()
+        assertNull(wishlist.pendingRemoval.value)
+        assertEquals(1, wishlist.loaded().total)
+
+        wishlist.requestRemove(item)
+        wishlist.confirmRemove()
+        assertNull(wishlist.pendingRemoval.value)
+        withTimeout(5_000) { wishlist.state.first { it == CollectionState.Empty } }
+        val message = withTimeout(5_000) { wishlist.message.filterIsInstance<CollectionMessage.Removed>().first() }
+        assertEquals(item.title, message.title)
+
+        wishlist.undoRemove(message.removed)
+        assertEquals(1, wishlist.loaded().total)
     }
 
     @Test

@@ -156,6 +156,70 @@ class CollectionServiceTest {
         assertTrue(dir.list().orEmpty().isEmpty())
     }
 
+    // RF-08 · borrar con «Deshacer»: hasta que pasa el plazo, la edición y su portada se conservan.
+    @Test
+    fun undoingARemovalRestoresTheSameListDatesAndCover() = runTest {
+        service.addToWishlist(detail)
+        val before = collection.observeList(com.bibliovinilo.data.db.CollectionList.WISHLIST).first().single().item
+        val cover = File(assertNotNullAndGet(saved()?.coverLocalPath))
+
+        val removed = assertNotNullAndGet(service.remove(before.releaseId))
+        assertEquals(ListStatus.NONE, status())
+        assertTrue("La portada espera al «Deshacer»", cover.exists())
+
+        service.undoRemove(removed)
+
+        assertEquals(ListStatus.WISHLIST, status())
+        assertEquals(before, collection.observeList(com.bibliovinilo.data.db.CollectionList.WISHLIST).first().single().item)
+        assertTrue(cover.exists())
+    }
+
+    // RF-08 + ADR-005: pasado el plazo, se borran la instantánea y la portada.
+    @Test
+    fun committingARemovalDeletesTheSnapshotAndCover() = runTest {
+        service.addToLibrary(detail)
+        val id = assertNotNullAndGet(saved()).id
+        val cover = File(assertNotNullAndGet(saved()?.coverLocalPath))
+
+        service.remove(id)
+        service.commitRemoval(id)
+
+        assertNull(saved())
+        assertFalse(cover.exists())
+    }
+
+    // Dos borrados seguidos: confirmar el primero no puede purgar el segundo, que aún se puede deshacer.
+    @Test
+    fun aPendingUndoIsNotPurgedByAnotherRemoval() = runTest {
+        val other = detail.copy(externalId = "1")
+        service.addToLibrary(detail)
+        service.addToWishlist(other)
+        val first = assertNotNullAndGet(saved()).id
+        val second = assertNotNullAndGet(releases.findByExternalId(CatalogSource.DISCOGS, "1")).id
+
+        service.remove(first)
+        val removedSecond = assertNotNullAndGet(service.remove(second))
+        service.commitRemoval(first)
+
+        assertNotNull("El segundo sigue a la espera", releases.findByExternalId(CatalogSource.DISCOGS, "1"))
+        service.undoRemove(removedSecond)
+        assertEquals(ListStatus.WISHLIST, collection.observeStatus(other.source, other.externalId).first())
+        assertNull("El primero ya se ha purgado", saved())
+    }
+
+    // RF-08: borrar de una lista no afecta a la otra.
+    @Test
+    fun removingFromOneListLeavesTheOtherAlone() = runTest {
+        val other = detail.copy(externalId = "1")
+        service.addToLibrary(detail)
+        service.addToWishlist(other)
+
+        service.remove(assertNotNullAndGet(saved()).id)?.let { service.commitRemoval(it.releaseId) }
+
+        assertEquals(0, collection.observeCount(com.bibliovinilo.data.db.CollectionList.LIBRARY).first())
+        assertEquals(ListStatus.WISHLIST, collection.observeStatus(other.source, other.externalId).first())
+    }
+
     private fun <T> assertNotNullAndGet(value: T?): T {
         assertNotNull(value)
         return requireNotNull(value)

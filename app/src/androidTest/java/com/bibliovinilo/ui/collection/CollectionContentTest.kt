@@ -6,6 +6,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,6 +16,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.bibliovinilo.domain.sort.CollectionSort
 import com.bibliovinilo.domain.sort.SortKeys
@@ -63,6 +68,7 @@ class CollectionContentTest {
                 onQueryChange = { events += "query:$it" },
                 onOpen = { events += "open:${it.externalId}" },
                 onMoveToLibrary = if (canMove) ({ events += "move:${it.externalId}" }) else null,
+                onRemove = { events += "remove:${it.externalId}" },
             )
         }
     }
@@ -136,6 +142,66 @@ class CollectionContentTest {
         compose.onNodeWithText("1973").assertIsDisplayed()
     }
 
+    // RF-08 · deslizar a la izquierda pide borrar, en las dos listas.
+    @Test
+    fun swipingLeftAsksToRemove() {
+        show(kind = CollectionKind.WISHLIST, canMove = true)
+        compose.onNodeWithText("Abbey Road").performTouchInput { swipeLeft() }
+        compose.waitUntil(3_000) { events.isNotEmpty() }
+        assertEquals(listOf("remove:ext-2"), events)
+    }
+
+    // Regresión T-43: al volver un disco («Deshacer») no debe repetirse la acción del deslizamiento.
+    @Test
+    fun aRecordThatComesBackDoesNotRepeatTheSwipe() {
+        var shown by mutableStateOf(items)
+        compose.setContent {
+            BiblioViniloTheme {
+                CollectionContent(
+                    kind = CollectionKind.LIBRARY,
+                    state = CollectionState.Loaded(shown.sectionsFor(CollectionSort.ARTIST), shown.size, shown.size),
+                    sort = CollectionSort.ARTIST,
+                    query = "",
+                    onSortChange = {},
+                    onQueryChange = {},
+                    onOpen = {},
+                    onRemove = { events += "remove:${it.externalId}" },
+                )
+            }
+        }
+        compose.onNodeWithText("Abbey Road").performTouchInput { swipeLeft() }
+        compose.waitUntil(3_000) { events.isNotEmpty() }
+        compose.runOnIdle { shown = items.filterNot { it.releaseId == "2" } }
+        compose.onNodeWithText("Abbey Road").assertDoesNotExist()
+        compose.runOnIdle { shown = items }
+        compose.onNodeWithText("Abbey Road").assertIsDisplayed()
+        compose.waitForIdle()
+        assertEquals(listOf("remove:ext-2"), events)
+    }
+
+    // RF-08 · alternativa accesible al deslizamiento.
+    @Test
+    fun rowsOfferARemoveAccessibilityAction() {
+        show()
+        val node = compose.onAllNodes(hasCustomAction("Borrar")).onFirst().fetchSemanticsNode()
+        compose.runOnIdle { node.config[SemanticsActions.CustomActions].first { it.label == "Borrar" }.action() }
+        assertEquals(listOf("remove:ext-2"), events)
+    }
+
+    @Test
+    fun theRemoveDialogNamesTheRecordAndTheList() {
+        var result = ""
+        compose.setContent {
+            BiblioViniloTheme {
+                RemoveDialog(CollectionKind.LIBRARY, items[1], onConfirm = { result = "ok" }, onDismiss = { result = "no" })
+            }
+        }
+        compose.onNodeWithText("¿Borrar de tu biblioteca?").assertIsDisplayed()
+        compose.onNodeWithText("«Abbey Road» de The Beatles dejará de estar en tu biblioteca. La wishlist no cambia.").assertIsDisplayed()
+        compose.onNodeWithText("Cancelar").performClick()
+        assertEquals("no", result)
+    }
+
     @Test
     fun anEmptyWishlistInvitesToAddRecords() {
         show(state = CollectionState.Empty, kind = CollectionKind.WISHLIST)
@@ -143,4 +209,8 @@ class CollectionContentTest {
         compose.onNodeWithText("Aquí irán los discos que te gustaría tener").assertIsDisplayed()
         compose.onNodeWithText("Buscar en tu colección").assertDoesNotExist()
     }
+}
+
+private fun hasCustomAction(label: String) = androidx.compose.ui.test.SemanticsMatcher("acción $label") { node ->
+    node.config.getOrElse(SemanticsActions.CustomActions) { emptyList() }.any { it.label == label }
 }

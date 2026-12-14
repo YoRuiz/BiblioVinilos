@@ -1,6 +1,7 @@
 package com.bibliovinilo.data.repository
 
 import com.bibliovinilo.data.db.CatalogSource
+import com.bibliovinilo.data.db.CollectionItemEntity
 import com.bibliovinilo.data.images.CoverStore
 import com.bibliovinilo.domain.AddToLibraryResult
 import com.bibliovinilo.domain.AddToWishlistResult
@@ -8,6 +9,8 @@ import com.bibliovinilo.domain.CollectionActions
 import com.bibliovinilo.domain.catalog.ReleaseDetail
 import kotlinx.serialization.json.Json
 import java.time.Clock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,6 +34,35 @@ class CollectionService @Inject constructor(
 
     override suspend fun addToWishlist(detail: ReleaseDetail): AddToWishlistResult =
         collection.addToWishlist(saveWithCover(detail))
+
+    /** Ediciones borradas cuyo «Deshacer» sigue disponible: no se purgan todavía. */
+    private val awaitingUndo = mutableSetOf<String>()
+    private val undoLock = Mutex()
+
+    /**
+     * RF-08: quita la edición de su lista. La instantánea y la portada se conservan hasta que
+     * se confirme con [commitRemoval] o se deshaga con [undoRemove].
+     */
+    suspend fun remove(releaseId: String): CollectionItemEntity? =
+        collection.remove(releaseId)?.also { undoLock.withLock { awaitingUndo += releaseId } }
+
+    /** «Deshacer»: vuelve a la misma lista con sus fechas. */
+    suspend fun undoRemove(removed: CollectionItemEntity) {
+        collection.undoRemove(removed)
+        settle(removed.releaseId)
+    }
+
+    /** Ha pasado el plazo para deshacer. */
+    suspend fun commitRemoval(releaseId: String) = settle(releaseId)
+
+    /** Cuando no queda ningún «Deshacer» pendiente, borra lo que ya no está en ninguna lista. */
+    private suspend fun settle(releaseId: String) {
+        val purge = undoLock.withLock {
+            awaitingUndo -= releaseId
+            awaitingUndo.isEmpty()
+        }
+        if (purge) purgeOrphans()
+    }
 
     /**
      * Borra las instantáneas que ya no están en ninguna lista y sus portadas (ADR-005).

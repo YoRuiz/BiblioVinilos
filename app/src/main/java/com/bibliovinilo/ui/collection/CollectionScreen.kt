@@ -18,8 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
@@ -33,6 +35,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,9 +50,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -62,13 +68,25 @@ import com.bibliovinilo.domain.sort.SectionKey
 import com.bibliovinilo.ui.components.EmptyState
 import com.bibliovinilo.ui.components.SnackbarMessageEffect
 import com.bibliovinilo.ui.theme.BiblioPalette
-import kotlinx.coroutines.delay
 import java.io.File
 
 /** Qué lista se muestra: cambia textos y colores, no el comportamiento. */
-enum class CollectionKind(val titleRes: Int, val emptyRes: Int, val accent: Color) {
-    LIBRARY(R.string.nav_library, R.string.library_empty, BiblioPalette.Sage),
-    WISHLIST(R.string.nav_wishlist, R.string.wishlist_empty, BiblioPalette.Bubblegum),
+enum class CollectionKind(
+    val titleRes: Int,
+    val emptyRes: Int,
+    val accent: Color,
+    val removeTitleRes: Int,
+    val removeTextRes: Int,
+    val removedRes: Int,
+) {
+    LIBRARY(
+        R.string.nav_library, R.string.library_empty, BiblioPalette.Sage,
+        R.string.library_remove_title, R.string.library_remove_text, R.string.library_removed,
+    ),
+    WISHLIST(
+        R.string.nav_wishlist, R.string.wishlist_empty, BiblioPalette.Bubblegum,
+        R.string.wishlist_remove_title, R.string.wishlist_remove_text, R.string.wishlist_removed,
+    ),
 }
 
 @Composable
@@ -90,8 +108,24 @@ private fun CollectionRoute(
     val sort by viewModel.sort.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val pendingRemoval by viewModel.pendingRemoval.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    SnackbarMessageEffect(message, message?.let { messageText(it) }, snackbar, viewModel::messageShown)
+    val removed = (message as? CollectionMessage.Removed)?.removed
+    SnackbarMessageEffect(
+        message = message,
+        text = message?.let { messageText(kind, it) },
+        snackbar = snackbar,
+        onShown = viewModel::messageShown,
+        actionLabel = removed?.let { stringResource(R.string.collection_undo) },
+        onResult = { undo ->
+            if (removed != null) {
+                if (undo) viewModel.undoRemove(removed) else viewModel.commitRemoval(removed)
+            }
+        },
+    )
+    pendingRemoval?.let { item ->
+        RemoveDialog(kind, item, onConfirm = viewModel::confirmRemove, onDismiss = viewModel::cancelRemove)
+    }
     Box(Modifier.fillMaxSize()) {
         CollectionContent(
             kind = kind,
@@ -102,15 +136,50 @@ private fun CollectionRoute(
             onQueryChange = viewModel::onQueryChange,
             onOpen = { onOpenRelease(it.externalId) },
             onMoveToLibrary = onMoveToLibrary,
+            onRemove = viewModel::requestRemove,
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
 
 @Composable
-private fun messageText(message: CollectionMessage): String = when (message) {
+private fun messageText(kind: CollectionKind, message: CollectionMessage): String = when (message) {
     is CollectionMessage.MovedToLibrary -> stringResource(R.string.collection_moved_library, message.title)
     CollectionMessage.MoveFailed -> stringResource(R.string.collection_move_failed)
+    is CollectionMessage.Removed -> stringResource(kind.removedRes, message.title)
+    CollectionMessage.RemoveFailed -> stringResource(R.string.collection_remove_failed)
+}
+
+@Composable
+private fun dialogButtonColors() = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+
+/** RF-08: confirmación antes de borrar. */
+@Composable
+fun RemoveDialog(kind: CollectionKind, item: CollectionItem, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(kind.removeTitleRes)) },
+        text = {
+            Text(
+                stringResource(
+                    kind.removeTextRes,
+                    item.title,
+                    if (item.isVarious) stringResource(R.string.various_artists) else item.artist,
+                ),
+            )
+        },
+        // Tinta sobre Roble: el Coral por defecto se queda en 2,2:1 (RNF-06).
+        confirmButton = {
+            TextButton(onClick = onConfirm, colors = dialogButtonColors()) {
+                Text(stringResource(R.string.collection_remove_confirm), fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, colors = dialogButtonColors()) {
+                Text(stringResource(R.string.collection_remove_cancel))
+            }
+        },
+    )
 }
 
 /** Etiqueta de la lista para las pruebas de pantalla. */
@@ -130,6 +199,8 @@ fun CollectionContent(
     modifier: Modifier = Modifier,
     /** Solo en la Wishlist: «Lo tengo» y deslizar hacia la derecha (RF-09). */
     onMoveToLibrary: ((CollectionItem) -> Unit)? = null,
+    /** Deslizar hacia la izquierda o la acción «Borrar» de TalkBack (RF-08). */
+    onRemove: (CollectionItem) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
         Row(
@@ -182,12 +253,13 @@ fun CollectionContent(
                                 SectionTitle(sectionLabel(section.key))
                             }
                             items(section.items, key = { it.releaseId }, contentType = { "item" }) { item ->
-                                if (onMoveToLibrary == null) {
-                                    CollectionRow(item, onClick = { onOpen(item) })
-                                } else {
-                                    SwipeToLibrary(item, onMove = onMoveToLibrary, Modifier.animateItem()) {
-                                        CollectionRow(item, onClick = { onOpen(item) }, onMoveToLibrary = { onMoveToLibrary(item) })
-                                    }
+                                SwipeableRow(item, onMove = onMoveToLibrary, onRemove = onRemove, Modifier.animateItem()) {
+                                    CollectionRow(
+                                        item,
+                                        onClick = { onOpen(item) },
+                                        onRemove = { onRemove(item) },
+                                        onMoveToLibrary = onMoveToLibrary?.let { move -> { move(item) } },
+                                    )
                                 }
                             }
                         }
@@ -263,38 +335,52 @@ private fun sectionLabel(key: SectionKey): String = when (key) {
 }
 
 /**
- * RF-09: deslizar una fila de la Wishlist hacia la derecha la pasa a la Biblioteca. Si la
- * edición no llega a salir de la lista (error), la fila vuelve a su sitio.
+ * Deslizar una fila: hacia la izquierda pide borrarla (RF-08, con confirmación); hacia la
+ * derecha, solo en la Wishlist, la pasa a la Biblioteca (RF-09).
  */
 @Composable
-private fun SwipeToLibrary(
+private fun SwipeableRow(
     item: CollectionItem,
-    onMove: (CollectionItem) -> Unit,
+    onMove: ((CollectionItem) -> Unit)?,
+    onRemove: (CollectionItem) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val state = rememberSwipeToDismissBoxState()
     LaunchedEffect(state.currentValue) {
-        if (state.currentValue == SwipeToDismissBoxValue.StartToEnd) {
-            onMove(item)
-            // Si se ha movido, la fila desaparece y este efecto se cancela antes.
-            delay(SWIPE_RESET_MILLIS)
-            state.reset()
+        val value = state.currentValue
+        if (value != SwipeToDismissBoxValue.Settled) {
+            // La acción va antes: al devolver la fila cambia currentValue y este efecto se cancela.
+            if (value == SwipeToDismissBoxValue.StartToEnd) onMove?.invoke(item) else onRemove(item)
+            // Y la fila vuelve a su sitio en el acto: la lista guarda este estado por disco y, si
+            // el disco vuelve (p. ej. con «Deshacer»), lo recuperaría deslizado y repetiría la
+            // acción (fallo encontrado en la prueba manual de T-43).
+            state.snapTo(SwipeToDismissBoxValue.Settled)
         }
     }
     SwipeToDismissBox(
         state = state,
-        enableDismissFromEndToStart = false,
+        enableDismissFromStartToEnd = onMove != null,
         modifier = modifier,
         backgroundContent = {
+            val removing = state.dismissDirection == SwipeToDismissBoxValue.EndToStart
             Row(
-                // Solo decorativo: el botón «Lo tengo» de la fila es la acción accesible.
-                Modifier.fillMaxSize().background(BiblioPalette.Sage).padding(horizontal = 24.dp).clearAndSetSemantics {},
+                // Solo decorativo: «Lo tengo» y la acción «Borrar» de la fila son lo accesible.
+                Modifier.fillMaxSize()
+                    .background(if (removing) BiblioPalette.Coral else BiblioPalette.Sage)
+                    .padding(horizontal = 24.dp)
+                    .clearAndSetSemantics {},
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, if (removing) Alignment.End else Alignment.Start),
             ) {
-                Icon(Icons.Rounded.LibraryMusic, contentDescription = null, tint = BiblioPalette.Cream)
-                Text(stringResource(R.string.collection_got_it), style = MaterialTheme.typography.titleMedium, color = BiblioPalette.Cream)
+                if (removing) {
+                    // Tinta sobre Coral: el crema no llega al contraste AA (RNF-06).
+                    Text(stringResource(R.string.collection_remove), style = MaterialTheme.typography.titleMedium, color = BiblioPalette.Ink)
+                    Icon(Icons.Rounded.Delete, contentDescription = null, tint = BiblioPalette.Ink)
+                } else {
+                    Icon(Icons.Rounded.LibraryMusic, contentDescription = null, tint = BiblioPalette.Cream)
+                    Text(stringResource(R.string.collection_got_it), style = MaterialTheme.typography.titleMedium, color = BiblioPalette.Cream)
+                }
             }
         },
     ) {
@@ -302,17 +388,25 @@ private fun SwipeToLibrary(
     }
 }
 
-private const val SWIPE_RESET_MILLIS = 1_500L
-
 /**
  * Lista compacta: miniatura + artista + título + año (RF-07). En la Wishlist el año pasa
  * junto al artista para dejar sitio a «Lo tengo» (RF-09).
  */
 @Composable
-private fun CollectionRow(item: CollectionItem, onClick: () -> Unit, onMoveToLibrary: (() -> Unit)? = null) {
+private fun CollectionRow(
+    item: CollectionItem,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+    onMoveToLibrary: (() -> Unit)? = null,
+) {
     val artist = if (item.isVarious) stringResource(R.string.various_artists) else item.artist
+    val removeLabel = stringResource(R.string.collection_remove)
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth()
+            .clickable(onClick = onClick)
+            // Alternativa accesible al deslizamiento (TalkBack: acciones).
+            .semantics { customActions = listOf(CustomAccessibilityAction(removeLabel) { onRemove(); true }) }
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
