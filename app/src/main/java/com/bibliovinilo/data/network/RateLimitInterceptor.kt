@@ -5,7 +5,7 @@ import okhttp3.Response
 
 /**
  * Aplica un [RateLimiter] por host. Los hosts sin límite configurado pasan sin esperar.
- * Debe ir después de [RetryOn429Interceptor] para que cada reintento también cuente.
+ * Debe ir después de [RetryOnThrottlingInterceptor] para que cada reintento también cuente.
  */
 class RateLimitInterceptor(private val limitsByHost: Map<String, RateLimiter>) : Interceptor {
 

@@ -1,7 +1,9 @@
 package com.bibliovinilo.di
 
+import com.bibliovinilo.data.catalog.FallbackCatalogProvider
 import com.bibliovinilo.data.catalog.discogs.DiscogsApi
-import com.bibliovinilo.data.catalog.discogs.DiscogsCatalogProvider
+import com.bibliovinilo.data.catalog.musicbrainz.CoverArtArchiveApi
+import com.bibliovinilo.data.catalog.musicbrainz.MusicBrainzApi
 import com.bibliovinilo.domain.catalog.CatalogProvider
 import dagger.Binds
 import dagger.Module
@@ -29,18 +31,30 @@ object CatalogModule {
 
     @Provides
     @Singleton
-    fun provideDiscogsApi(client: OkHttpClient, json: Json): DiscogsApi = Retrofit.Builder()
-        .baseUrl(DiscogsApi.BASE_URL)
+    fun provideDiscogsApi(client: OkHttpClient, json: Json): DiscogsApi =
+        retrofit(DiscogsApi.BASE_URL, client, json).create(DiscogsApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideMusicBrainzApi(client: OkHttpClient, json: Json): MusicBrainzApi =
+        retrofit(MusicBrainzApi.BASE_URL, client, json).create(MusicBrainzApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCoverArtArchiveApi(client: OkHttpClient, json: Json): CoverArtArchiveApi =
+        retrofit(CoverArtArchiveApi.BASE_URL, client, json).create(CoverArtArchiveApi::class.java)
+
+    private fun retrofit(baseUrl: String, client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
+        .baseUrl(baseUrl)
         .client(client)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
-        .create(DiscogsApi::class.java)
 }
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class CatalogBindings {
-    /** Por ahora solo Discogs; T-22 añade MusicBrainz como respaldo. */
+    /** Discogs con MusicBrainz de respaldo (RF-02). */
     @Binds
-    abstract fun bindCatalogProvider(impl: DiscogsCatalogProvider): CatalogProvider
+    abstract fun bindCatalogProvider(impl: FallbackCatalogProvider): CatalogProvider
 }

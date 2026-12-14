@@ -29,7 +29,7 @@ class HttpClientTest {
         OkHttpClient.Builder()
             .addInterceptor(UserAgentInterceptor("BiblioVinilo/0.1 test"))
             .addInterceptor(DiscogsAuthInterceptor(token, apiHost = "localhost"))
-            .addInterceptor(RetryOn429Interceptor(maxRetries = maxRetries, sleeper = time))
+            .addInterceptor(RetryOnThrottlingInterceptor(maxRetries = maxRetries, sleeper = time))
             .addInterceptor(RateLimitInterceptor(limits))
             .build()
 
@@ -136,8 +136,24 @@ class HttpClientTest {
     }
 
     @Test
-    fun `production client limits discogs to 60 requests per minute`() {
+    fun `production client limits discogs and musicbrainz`() {
         assertEquals(60, HttpClientFactory.DISCOGS_MAX_REQUESTS_PER_MINUTE)
-        assertEquals(setOf("api.discogs.com"), HttpClientFactory.defaultLimits().keys)
+        assertEquals(1_000L, HttpClientFactory.MUSICBRAINZ_MIN_INTERVAL_MILLIS)
+        assertEquals(setOf("api.discogs.com", "musicbrainz.org"), HttpClientFactory.defaultLimits().keys)
+    }
+
+    @Test
+    fun `503 from a busy server is retried like a 429`() {
+        server.enqueue(MockResponse.Builder().code(503).body("""{"error": "busy"}""").build())
+        server.enqueue(ok())
+        assertEquals(200, get(client()))
+        assertEquals(listOf(1_000L), time.sleeps)
+    }
+
+    @Test
+    fun `other server errors are not retried`() {
+        server.enqueue(MockResponse.Builder().code(500).build())
+        assertEquals(500, get(client()))
+        assertEquals(1, server.requestCount)
     }
 }
