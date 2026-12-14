@@ -13,7 +13,7 @@
 - [x] **T-04** Registrar ADR-001 (stack nativo), ADR-002 (local-first sin backend), ADR-003 (Spotify aplazado). — _Hecho 2026-12-14 (`specs/adr/`)._
 
 ## Fase 1 · Datos locales
-- [ ] **T-10** Entidades, DAOs y base de datos Room con esquema exportado; `UNIQUE(release_id)` en `collection_item`. [Plan §4, R-01…R-04]
+- [x] **T-10** Entidades, DAOs y base de datos Room con esquema exportado; `UNIQUE(release_id)` en `collection_item`. [Plan §4, R-01…R-04] — _Hecho 2026-12-14. Esquema v1 exportado en `app/schemas`; DAOs con observación por Flow, conteo, paso Wishlist → Biblioteca (RF-09) y búsqueda de huérfanas. Tests de DAO y de esquema en emulador (11). Desviaciones: el `CHECK (list IN …)` lo garantiza el tipo `CollectionList` (Room no admite CHECK en entidades); la clave foránea no borra en cascada, para que la instantánea sobreviva al "Deshacer" (RF-08) y la limpie el repositorio (T-11). Sin `fallbackToDestructiveMigration` (P-02)._
 - [ ] **T-11** `ReleaseRepository` y `CollectionRepository` con tests, incluidas las reglas R-01…R-04.
 - [ ] **T-12** Reglas de dominio: `artistSortKey`, `titleSortKey`, comparadores y agrupaciones por artista/año/título. Tests unitarios. [RF-07]
 

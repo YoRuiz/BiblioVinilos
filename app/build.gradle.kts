@@ -50,6 +50,11 @@ android {
     }
 }
 
+android.sourceSets {
+    // Los tests de migración leen los esquemas exportados como assets (RNF-11).
+    getByName("androidTest").assets.srcDir("$projectDir/schemas")
+}
+
 room {
     // Esquemas exportados y versionados para testear migraciones (RNF-11).
     schemaDirectory("$projectDir/schemas")
@@ -86,10 +91,13 @@ dependencies {
     ksp(libs.room.compiler)
 
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.room.testing)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }
