@@ -1,59 +1,121 @@
 package com.bibliovinilo.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.bibliovinilo.ui.theme.BiblioPalette as P
+import com.bibliovinilo.ui.theme.DerivedTones as D
 
-// Paleta fija de la especificación §5. Sin colores dinámicos del sistema (RNF-07).
-// Versión mínima para T-00; T-02 completa tipografía (DM Sans), formas y componentes.
-object BiblioPalette {
-    val WallLight = Color(0xFFF4EEE6)
-    val WallDark = Color(0xFF2A2420)
-    val OakLight = Color(0xFFDDBF94)
-    val Walnut = Color(0xFF4A3B2F)
-    val Ink = Color(0xFF1F1C19)
-    val Cream = Color(0xFFF4EEE6)
-    val Sage = Color(0xFF5F7F50)
-    val SageLight = Color(0xFF8FAF7E)
-    val Coral = Color(0xFFEF5A3C)
-    val Sun = Color(0xFFF6C945)
-    val Sky = Color(0xFF6FA8DC)
-    val Bubblegum = Color(0xFFF49AC1)
-}
-
-private val LightColors = lightColorScheme(
-    primary = BiblioPalette.Coral,
-    onPrimary = Color.White,
-    secondary = BiblioPalette.Sage,
+// Todos los roles se definen explícitamente: los no definidos caerían en el morado base de Material.
+internal val LightColors: ColorScheme = lightColorScheme(
+    primary = P.Coral,
+    onPrimary = P.Ink,
+    primaryContainer = P.Sun,
+    onPrimaryContainer = P.Ink,
+    inversePrimary = P.Coral,
+    secondary = P.Sage,
     onSecondary = Color.White,
-    tertiary = BiblioPalette.Sky,
-    background = BiblioPalette.WallLight,
-    onBackground = BiblioPalette.Ink,
-    surface = BiblioPalette.WallLight,
-    onSurface = BiblioPalette.Ink,
-    surfaceContainer = BiblioPalette.OakLight,
-    secondaryContainer = BiblioPalette.Sun,
-    onSecondaryContainer = BiblioPalette.Ink,
+    secondaryContainer = P.Sun,
+    onSecondaryContainer = P.Ink,
+    tertiary = P.Sky,
+    onTertiary = P.Ink,
+    tertiaryContainer = P.Bubblegum,
+    onTertiaryContainer = P.Ink,
+    background = P.Wall,
+    onBackground = P.Ink,
+    surface = P.Wall,
+    onSurface = P.Ink,
+    surfaceVariant = D.OakSoft,
+    onSurfaceVariant = D.InkSoft,
+    surfaceTint = Color.Transparent,
+    inverseSurface = P.Ink,
+    inverseOnSurface = P.Cream,
+    error = P.Coral,
+    onError = P.Ink,
+    errorContainer = P.Bubblegum,
+    onErrorContainer = P.Ink,
+    outline = D.InkOutline,
+    outlineVariant = D.InkOutlineVariant,
+    scrim = Color.Black,
+    surfaceBright = P.Wall,
+    surfaceDim = D.OakMedium,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = P.Wall,
+    surfaceContainer = P.Oak,
+    surfaceContainerHigh = P.Oak,
+    surfaceContainerHighest = P.Oak,
+    // Roles "fixed": iguales en claro y oscuro.
+    primaryFixed = P.Coral,
+    primaryFixedDim = P.Coral,
+    onPrimaryFixed = P.Ink,
+    onPrimaryFixedVariant = P.Ink,
+    secondaryFixed = P.Sun,
+    secondaryFixedDim = P.Sun,
+    onSecondaryFixed = P.Ink,
+    onSecondaryFixedVariant = P.Ink,
+    tertiaryFixed = P.Sky,
+    tertiaryFixedDim = P.Sky,
+    onTertiaryFixed = P.Ink,
+    onTertiaryFixedVariant = P.Ink,
 )
 
-private val DarkColors = darkColorScheme(
-    primary = BiblioPalette.Coral,
-    onPrimary = Color.White,
-    secondary = BiblioPalette.SageLight,
-    onSecondary = BiblioPalette.Ink,
-    tertiary = BiblioPalette.Sky,
-    background = BiblioPalette.WallDark,
-    onBackground = BiblioPalette.Cream,
-    surface = BiblioPalette.WallDark,
-    onSurface = BiblioPalette.Cream,
-    surfaceContainer = BiblioPalette.Walnut,
-    secondaryContainer = BiblioPalette.Sun,
-    onSecondaryContainer = BiblioPalette.Ink,
+internal val DarkColors: ColorScheme = darkColorScheme(
+    primary = P.Coral,
+    onPrimary = P.Ink,
+    primaryContainer = P.Sun,
+    onPrimaryContainer = P.Ink,
+    inversePrimary = P.Coral,
+    secondary = P.SageLight,
+    onSecondary = P.Ink,
+    secondaryContainer = P.Sun,
+    onSecondaryContainer = P.Ink,
+    tertiary = P.Sky,
+    onTertiary = P.Ink,
+    tertiaryContainer = P.Bubblegum,
+    onTertiaryContainer = P.Ink,
+    background = P.WallDark,
+    onBackground = P.Cream,
+    surface = P.WallDark,
+    onSurface = P.Cream,
+    surfaceVariant = D.WalnutSoft,
+    onSurfaceVariant = D.CreamSoft,
+    surfaceTint = Color.Transparent,
+    inverseSurface = P.Cream,
+    inverseOnSurface = P.Ink,
+    error = P.Coral,
+    onError = P.Ink,
+    errorContainer = P.Bubblegum,
+    onErrorContainer = P.Ink,
+    outline = D.CreamOutline,
+    outlineVariant = D.CreamOutlineVariant,
+    scrim = Color.Black,
+    surfaceBright = P.Walnut,
+    surfaceDim = P.WallDark,
+    surfaceContainerLowest = P.WallDark,
+    surfaceContainerLow = D.WalnutSoft,
+    surfaceContainer = P.Walnut,
+    surfaceContainerHigh = P.Walnut,
+    surfaceContainerHighest = P.Walnut,
+    // Roles "fixed": iguales en claro y oscuro.
+    primaryFixed = P.Coral,
+    primaryFixedDim = P.Coral,
+    onPrimaryFixed = P.Ink,
+    onPrimaryFixedVariant = P.Ink,
+    secondaryFixed = P.Sun,
+    secondaryFixedDim = P.Sun,
+    onSecondaryFixed = P.Ink,
+    onSecondaryFixedVariant = P.Ink,
+    tertiaryFixed = P.Sky,
+    tertiaryFixedDim = P.Sky,
+    onTertiaryFixed = P.Ink,
+    onTertiaryFixedVariant = P.Ink,
 )
 
+/** Tema de BiblioVinilo: claro/oscuro según el sistema (RNF-07), paleta fija, DM Sans. */
 @Composable
 fun BiblioViniloTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -61,6 +123,8 @@ fun BiblioViniloTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
+        typography = BiblioTypography,
+        shapes = BiblioShapes,
         content = content,
     )
 }

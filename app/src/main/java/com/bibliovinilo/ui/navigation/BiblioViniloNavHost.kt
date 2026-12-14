@@ -1,22 +1,17 @@
 package com.bibliovinilo.ui.navigation
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -25,6 +20,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.bibliovinilo.R
+import com.bibliovinilo.ui.components.EmptyState
+import com.bibliovinilo.ui.theme.BiblioPalette
 
 @Composable
 fun BiblioViniloNavHost() {
@@ -33,6 +30,7 @@ fun BiblioViniloNavHost() {
     val currentDestination = backStackEntry?.destination
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                 TopLevelDestination.entries.forEach { destination ->
@@ -51,6 +49,14 @@ fun BiblioViniloNavHost() {
                         },
                         icon = { Icon(destination.icon, contentDescription = null) },
                         label = { Text(stringResource(destination.labelRes)) },
+                        // Texto siempre en Tinta/Crema para contraste AA (RNF-06).
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                     )
                 }
             }
@@ -61,24 +67,16 @@ fun BiblioViniloNavHost() {
             startDestination = LibraryRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable<LibraryRoute> { PlaceholderScreen(R.string.library_empty) }
-            composable<WishlistRoute> { PlaceholderScreen(R.string.wishlist_empty) }
-            composable<SearchRoute> { PlaceholderScreen(R.string.search_placeholder) }
+            // Pantallas provisionales hasta T-32 y T-50.
+            composable<LibraryRoute> {
+                EmptyState(stringResource(R.string.library_empty))
+            }
+            composable<WishlistRoute> {
+                EmptyState(stringResource(R.string.wishlist_empty), labelColor = BiblioPalette.Bubblegum)
+            }
+            composable<SearchRoute> {
+                EmptyState(stringResource(R.string.search_placeholder), labelColor = BiblioPalette.Sky)
+            }
         }
-    }
-}
-
-/** Pantalla provisional hasta implementar cada funcionalidad (T-32, T-50). */
-@Composable
-private fun PlaceholderScreen(@StringRes messageRes: Int) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(messageRes),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-        )
     }
 }
