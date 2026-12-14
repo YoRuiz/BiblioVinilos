@@ -1,11 +1,13 @@
 # 04 · Preguntas abiertas
 
 > Decisiones que conviene cerrar antes o durante la implementación. Al resolver una, se anota la respuesta y la fecha, y se actualiza la spec afectada. Los IDs no se reutilizan.
-> Revisión 4 (2026-12-14). **No hay preguntas pendientes.** Las nuevas dudas que surjan durante la implementación se añaden aquí con el siguiente ID libre (P-13…).
+> Revisión 4 (2026-12-14). Hay 1 pregunta pendiente (P-13), que no bloquea ninguna tarea en curso. Las nuevas dudas que surjan durante la implementación se añaden aquí con el siguiente ID libre (P-14…).
 
 ## Pendientes
 
-_Ninguna._
+| ID | Pregunta | Contexto | Afecta a |
+|----|----------|----------|----------|
+| P-13 | Al ordenar por año, ¿las cabeceras de sección son por **año** ("1973") o por **década** ("Años 70")? | RF-07 dice "año/década". T-12 implementa ambas; falta elegir la que se usa (o si se ofrece como opción en Ajustes, RF-13). Propuesta: por año. | T-50, T-71 |
 
 ## Resueltas
 
