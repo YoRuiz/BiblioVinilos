@@ -33,6 +33,9 @@ object SortKeys {
         return articleLast(normalize(artist.replace(DISCOGS_SUFFIX, "")))
     }
 
+    /** Nombre para mostrar sin el sufijo de desambiguación de Discogs: "Nirvana (2)" → "Nirvana". */
+    fun stripDisambiguation(artist: String): String = artist.replace(DISCOGS_SUFFIX, "").trim()
+
     fun titleSortKey(title: String): String = articleLast(normalize(title))
 
     /** Minúsculas, sin acentos ni diacríticos y con espacios simples. */
