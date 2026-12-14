@@ -28,6 +28,13 @@ interface CollectionDao {
     @Query("SELECT * FROM collection_item WHERE release_id = :releaseId")
     fun observeByReleaseId(releaseId: String): Flow<CollectionItemEntity?>
 
+    /** Lo mismo, a partir de la edición del catálogo que muestra la ficha antes de guardarse. */
+    @Query(
+        "SELECT collection_item.* FROM collection_item JOIN release ON release.id = collection_item.release_id " +
+            "WHERE release.source = :source AND release.external_id = :externalId",
+    )
+    fun observeByExternalId(source: CatalogSource, externalId: String): Flow<CollectionItemEntity?>
+
     /** Lista completa con sus ediciones; el orden y la agrupación se aplican en dominio (T-12). */
     @Transaction
     @Query("SELECT * FROM collection_item WHERE list = :list")

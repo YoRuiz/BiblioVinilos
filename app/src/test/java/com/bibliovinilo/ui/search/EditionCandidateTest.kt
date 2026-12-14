@@ -19,8 +19,8 @@ class EditionCandidateTest {
     @Test
     fun `details line joins country, year, label and catalog number`() {
         val candidate = summary(emptyList()).toCandidate()
-        assertEquals("UK · 2016 · Pink Floyd Records · PFRLP8", candidate.details)
-        assertEquals("UK · Pink Floyd Records · PFRLP8", summary(emptyList(), year = null).toCandidate().details)
+        assertEquals("Reino Unido · 2016 · Pink Floyd Records · PFRLP8", candidate.details)
+        assertEquals("Reino Unido · Pink Floyd Records · PFRLP8", summary(emptyList(), year = null).toCandidate().details)
     }
 
     @Test

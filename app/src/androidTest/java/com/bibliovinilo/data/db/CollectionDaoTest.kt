@@ -147,4 +147,16 @@ class CollectionDaoTest {
         collection.insert(item("i1", "r1", WISHLIST))
         assertEquals(WISHLIST, collection.observeByReleaseId("r1").first()?.list)
     }
+
+    // T-40 · RF-04: la ficha llega desde el catálogo (fuente + id externo), no con el id interno.
+    @Test
+    fun listStatusIsFoundFromTheCatalogEdition() = runTest {
+        val saved = release("r1")
+        releases.insert(saved)
+        assertNull(collection.observeByExternalId(saved.source, saved.externalId).first())
+        collection.insert(item("i1", "r1", LIBRARY))
+        assertEquals(LIBRARY, collection.observeByExternalId(saved.source, saved.externalId).first()?.list)
+        val other = if (saved.source == CatalogSource.DISCOGS) CatalogSource.MUSICBRAINZ else CatalogSource.DISCOGS
+        assertNull(collection.observeByExternalId(other, saved.externalId).first())
+    }
 }

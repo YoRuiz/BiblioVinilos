@@ -4,6 +4,7 @@ import com.bibliovinilo.domain.catalog.CatalogException
 import com.bibliovinilo.domain.catalog.ReleaseSummary
 import com.bibliovinilo.domain.catalog.VinylFinish
 import com.bibliovinilo.domain.catalog.extractParticularities
+import com.bibliovinilo.domain.catalog.countryLabel
 import com.bibliovinilo.domain.catalog.parseVinylColor
 
 /** Una edición candidata tal como se muestra en el selector (RF-02). */
@@ -31,7 +32,7 @@ fun ReleaseSummary.toCandidate(): EditionCandidate {
         workId = masterId,
         artist = artist,
         title = title,
-        details = listOfNotNull(country, year?.toString(), label, catalogNumber).joinToString(" · "),
+        details = listOfNotNull(countryLabel(country), year?.toString(), label, catalogNumber).joinToString(" · "),
         highlights = extractParticularities(formats, notes = null).take(MAX_HIGHLIGHTS),
         vinylHex = color.hex.takeUnless { color.isDefaultBlack || color.finish == VinylFinish.PICTURE },
         thumbUrl = thumbUrl ?: coverUrl,

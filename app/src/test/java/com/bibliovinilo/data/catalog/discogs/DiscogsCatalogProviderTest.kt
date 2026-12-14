@@ -189,10 +189,13 @@ class DiscogsCatalogProviderTest {
     @Test
     fun `release detail maps every section of the record sheet`() = runTest {
         respond("release_9287809.json")
+        respond("master_10362.json")
 
         val detail = provider.getRelease("9287809")
 
         assertEquals("/releases/9287809", server.takeRequest().url.encodedPath)
+        assertEquals("/masters/10362", server.takeRequest().url.encodedPath)
+        assertEquals(1973, detail.originalYear)
         assertEquals("The Dark Side Of The Moon", detail.title)
         assertEquals("Pink Floyd", detail.artistDisplay)
         assertEquals(false, detail.isVarious)
@@ -201,7 +204,7 @@ class DiscogsCatalogProviderTest {
         assertEquals("2016-11-04", detail.released)
         assertTrue(detail.masterId != null)
         assertEquals(listOf("PFRLP8", "5099902987613"), detail.labels.map { it.catalogNumber })
-        assertTrue("5099902987613" in detail.barcodes)
+        assertEquals(listOf("5099902987613"), detail.barcodes)
         assertTrue(detail.identifiers.any { it.type == "Matrix / Runout" })
         assertEquals("180g, Gatefold", detail.formats.single().text)
         assertEquals(listOf("LP", "Album", "Reissue", "Remastered", "Stereo"), detail.formats.single().descriptions)
@@ -219,7 +222,19 @@ class DiscogsCatalogProviderTest {
     @Test
     fun `release keeps the original json to store as raw_json`() = runTest {
         respond("release_9287809.json")
+        respond("master_10362.json")
         assertEquals(fixture("release_9287809.json"), provider.getRelease("9287809").rawJson)
+    }
+
+    @Test
+    fun `if the work cannot be read the record sheet loads without original year (P-03)`() = runTest {
+        respond("release_9287809.json")
+        respondRaw("{}", 503)
+
+        val detail = provider.getRelease("9287809")
+
+        assertEquals("The Dark Side Of The Moon", detail.title)
+        assertEquals(null, detail.originalYear)
     }
 
     // P-03 · Degradación elegante: errores tipados

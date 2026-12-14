@@ -1,6 +1,7 @@
 package com.bibliovinilo.data.catalog.discogs
 
 import com.bibliovinilo.data.catalog.catalogCall
+import com.bibliovinilo.domain.catalog.CatalogException
 import com.bibliovinilo.domain.catalog.Barcodes
 import com.bibliovinilo.domain.catalog.CatalogPage
 import com.bibliovinilo.domain.catalog.CatalogSourceId
@@ -48,7 +49,15 @@ class DiscogsCatalogProvider @Inject constructor(
     override suspend fun getRelease(externalId: String): ReleaseDetail {
         val raw = call { api.getRelease(externalId).use { it.string() } }
         val release = call { json.decodeFromString(DiscogsRelease.serializer(), raw) }
-        return DiscogsMapper.toDetail(release, raw)
+        val detail = DiscogsMapper.toDetail(release, raw)
+        return detail.copy(originalYear = detail.masterId?.let { originalYear(it) })
+    }
+
+    /** Año del master; si no se puede obtener, la ficha se muestra igual sin él (P-03). */
+    private suspend fun originalYear(masterId: String): Int? = try {
+        call { api.getMaster(masterId) }.year.takeIf { it > 0 }
+    } catch (_: CatalogException) {
+        null
     }
 
     private suspend fun <T> call(block: suspend () -> T): T = catalogCall(block)

@@ -76,7 +76,9 @@ object DiscogsMapper {
         barcodes = release.identifiers
             .filter { it.type.equals("Barcode", ignoreCase = true) }
             .map { it.value.trim() }
-            .distinct(),
+            // Discogs repite el código con y sin espacios ("5 099902 987613"): uno por número, el compacto.
+            .groupBy { code -> code.filter(Char::isLetterOrDigit) }
+            .map { (_, same) -> same.minBy { it.length } },
         identifiers = release.identifiers.map {
             Identifier(it.type, it.value.trim(), it.description?.ifBlank { null })
         },

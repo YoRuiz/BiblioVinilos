@@ -57,6 +57,7 @@ data class MbLabel(val name: String = "")
 data class MbReleaseGroup(
     val id: String = "",
     @SerialName("primary-type") val primaryType: String? = null,
+    @SerialName("first-release-date") val firstReleaseDate: String? = null,
     val genres: List<MbGenre> = emptyList(),
 )
 

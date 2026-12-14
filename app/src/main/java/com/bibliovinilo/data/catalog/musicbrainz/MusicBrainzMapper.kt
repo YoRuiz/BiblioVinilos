@@ -39,6 +39,7 @@ object MusicBrainzMapper {
         artistDisplay = artistDisplay(release.artistCredit),
         isVarious = release.artistCredit.size == 1 && release.artistCredit[0].artist?.id == VARIOUS_ARTISTS_MBID,
         year = yearOf(release.date),
+        originalYear = release.releaseGroup?.firstReleaseDate?.take(4)?.toIntOrNull(),
         country = release.country?.ifBlank { null },
         released = release.date?.ifBlank { null },
         labels = release.labelInfo.mapNotNull { info ->

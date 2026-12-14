@@ -59,6 +59,8 @@ data class ReleaseDetail(
     val artistDisplay: String,
     val isVarious: Boolean,
     val year: Int?,
+    /** Año de la primera edición de la obra (master de Discogs, release group de MusicBrainz). */
+    val originalYear: Int? = null,
     val country: String?,
     val released: String?,
     val labels: List<LabelInfo>,

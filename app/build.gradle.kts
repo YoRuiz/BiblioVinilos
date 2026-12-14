@@ -53,6 +53,8 @@ android {
 android.sourceSets {
     // Los tests de migración leen los esquemas exportados como assets (RNF-11).
     getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    // Las pruebas de pantalla reutilizan las respuestas reales de Discogs de los tests unitarios.
+    getByName("androidTest").assets.srcDir("$projectDir/src/test/resources/discogs")
 }
 
 room {

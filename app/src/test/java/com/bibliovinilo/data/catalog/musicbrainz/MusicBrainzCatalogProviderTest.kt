@@ -172,6 +172,7 @@ class MusicBrainzCatalogProviderTest {
         assertEquals("Pink Floyd", detail.artistDisplay)
         assertEquals(false, detail.isVarious)
         assertEquals(2016, detail.year)
+        assertEquals(1973, detail.originalYear)
         assertEquals("2016-11-04", detail.released)
         assertEquals("XE", detail.country)
         assertEquals("PFRLP8", detail.labels.first().catalogNumber)

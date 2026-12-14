@@ -32,6 +32,10 @@ interface DiscogsApi {
     ): DiscogsVersionsResponse
 
     /** Cuerpo en bruto: se guarda tal cual en `raw_json` (P-04). */
+    /** Obra (master): de ella sale el año original (RF-04). */
+    @GET("masters/{id}")
+    suspend fun getMaster(@Path("id") masterId: String): DiscogsMaster
+
     @GET("releases/{id}")
     suspend fun getRelease(@Path("id") id: String): ResponseBody
 

@@ -118,3 +118,9 @@ data class DiscogsImage(
     val width: Int? = null,
     val height: Int? = null,
 )
+
+@Serializable
+data class DiscogsMaster(
+    val id: Long = 0,
+    val year: Int = 0,
+)

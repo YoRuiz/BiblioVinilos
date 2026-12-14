@@ -52,6 +52,29 @@
     <string name="error_unavailable">El catálogo no responde ahora mismo. Prueba de nuevo más tarde.</string>
 
     <string name="release_cover">Portada de %1$s</string>
+    <string name="release_edition_year">Edición de %1$d</string>
+    <string name="release_original_year">Original de %1$d</string>
+    <string name="release_years">Edición de %1$d · Original de %2$d</string>
+    <string name="release_in_library">En tu biblioteca</string>
+    <string name="release_in_wishlist">En tu wishlist</string>
+    <string name="release_gallery_position">%1$d / %2$d</string>
+    <string name="release_section_edition">Edición</string>
+    <string name="release_section_tracks">Canciones</string>
+    <string name="release_section_genres">Géneros y estilos</string>
+    <string name="release_section_credits">Créditos</string>
+    <string name="release_section_notes">Notas de la edición</string>
+    <string name="release_section_identifiers">Matrices e identificadores</string>
+    <string name="release_country">País</string>
+    <string name="release_labels">Sello y n.º de catálogo</string>
+    <string name="release_format">Formato</string>
+    <string name="release_released">Publicada</string>
+    <string name="release_barcodes">Código de barras</string>
+    <string name="release_show_all">Mostrar los %1$d</string>
+    <string name="release_show_less">Mostrar menos</string>
+    <string name="release_read_more">Leer más</string>
+    <string name="release_view_on">Ver en %1$s</string>
+    <string name="source_discogs" translatable="false">Discogs</string>
+    <string name="source_musicbrainz" translatable="false">MusicBrainz</string>
 
     <string name="scanner_hint">Apunta al código de barras del disco</string>
     <string name="scanner_close">Cerrar escáner</string>
