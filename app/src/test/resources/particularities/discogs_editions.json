@@ -1,0 +1,449 @@
+{
+ "recorded": "2026-12-14",
+ "source": "api.discogs.com /database/search y /releases",
+ "editions": [
+  {
+   "id": 444094,
+   "title": "Pink Floyd - The Dark Side Of The Moon",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Red Label",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Stereo"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 554328,
+   "title": "Blondie - Parallel Lines",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Clear Outer Rim",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Limited Edition",
+      "Picture Disc",
+      "Stereo"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 1183689,
+   "title": "Fleetwood Mac - Rumours",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "180g, Numbered",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Reissue",
+      "Limited Edition"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 2026563,
+   "title": "Pink Floyd - The Dark Side Of The Moon",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "White / CBS",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Limited Edition",
+      "Reissue",
+      "Repress",
+      "Stereo"
+     ]
+    }
+   ],
+   "notes": "CBS Haarlem repressing.\n\nVariations in the white vinyl coloration of this release are known to exist (tending from pure white, to slightly or substantially brownish). Apparently, brownish tinted discs are scarcer than snowy-white discs.\n\nRecorded at Abbey Road Studios, London between June 1972 and January 1973 \n\nLabel shows playing time of A1 together with A2 \n\nGatefold cover with two A2-sized posters & two small graphic inserts (all four with the same cat# than the release).\n\nLimited Edition:\nLP is pressed on white vinyl, and there's a label on front sleeve \"Farbige Pressung Limitierte Sonderauflage\" (meaning \"colored pressing limited special edition\").\n\nAt the runouts the HN credit is written that way, that it looks like one sign. The N use the vertical of the H > [a2590524]\nA side runout is stamped, except for the HN, which is etched. B side runout is entirely etched. \n\nNote on credits:\nThough not detailed in the liner notes, Barry St. John, Doris Troy, Lesley Duncan, and Liza Strike perform backing vocals only on tracks A4, B2, B4, and B5."
+  },
+  {
+   "id": 2078440,
+   "title": "The Beatles - Abbey Road",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Winchester Pressing, Orange Labels ",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Reissue",
+      "Stereo"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 2240084,
+   "title": "The Flaming Lips And Stardeath And White Dwarfs With Henry Rollins And Peaches - The Dark Side Of The Moon",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Seafoam Green",
+     "descriptions": [
+      "LP",
+      "Album"
+     ]
+    },
+    {
+     "name": "CD",
+     "qty": "1",
+     "descriptions": [
+      "Album"
+     ]
+    },
+    {
+     "name": "All Media",
+     "qty": "1",
+     "descriptions": [
+      "Record Store Day",
+      "Limited Edition"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 2367935,
+   "title": "Michael Jackson - Thriller",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Half-Speed Mastered, Gatefold",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Stereo"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 3196247,
+   "title": "Nirvana - Nevermind",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Tyrian Purple w/ Blue & Red Splatter",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Reissue",
+      "Unofficial Release"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 4798337,
+   "title": "State Lines - State Lines",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Coke Bottle Clear",
+     "descriptions": [
+      "7\"",
+      "EP"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 6437441,
+   "title": "Nirvana - Nevermind",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "4",
+     "text": "Double Gatefold, 180g, Deluxe Edition",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Misprint",
+      "Remastered"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 8000736,
+   "title": "Miles Davis - Kind Of Blue",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Blue Translucent, 180g, Die-Cut Sleeve",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Limited Edition",
+      "Reissue",
+      "Unofficial Release",
+      "Mono"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 11196934,
+   "title": "Daft Punk - Random Access Memories",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Blue, Visual Test",
+     "descriptions": [
+      "12\"",
+      "Test Pressing"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 11395291,
+   "title": "Anakin (4) - Random Accessed Memories",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Black with White Splatter",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Limited Edition"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 11395448,
+   "title": "Anakin (4) - Random Accessed Memories",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Error (clear)",
+     "descriptions": [
+      "LP",
+      "Limited Edition",
+      "Mispress"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 14152080,
+   "title": "Daft Punk - Get Lucky (Remixes)",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Green / Yellow Swirl",
+     "descriptions": [
+      "12\"",
+      "33 ⅓ RPM",
+      "Promo",
+      "Unofficial Release"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 16433790,
+   "title": "Miles Davis - Kind Of Blue",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "2",
+     "text": "180 Gram",
+     "descriptions": [
+      "12\"",
+      "45 RPM",
+      "Album",
+      "Reissue",
+      "Remastered",
+      "Repress",
+      "Stereo"
+     ]
+    },
+    {
+     "name": "Box Set",
+     "qty": "1",
+     "text": "Hand-Numbered",
+     "descriptions": [
+      "Limited Edition",
+      "Numbered",
+      "Special Edition"
+     ]
+    }
+   ],
+   "notes": "Repress of [r=7303082] from 2015 with different, green-tipped labels on the discs and the back of the box is white, not black.\n\nRecorded at Columbia 30th Street Studio, New York City on March 2, 1959 (A1 to B2) and April 22, 1959 (C1 & D1)\n\nMastered at Mobile Fidelity Sound Lab, Sebastopol, CA on The Gain 2 Ultra Analog System™\n1/4\" / 15 IPS / Dolby SR analog remix master to DSD 64\n\n© 1959, 2015 Columbia Records. Originally released 1959. Made in the U.S.A.\n\nIssued in \"special limited edition\" hand-numbered, slip-top box with two foam inserts. Printed in the U.S.A.\nFor the gold-stamped numbered box, see [r=19794313].\n\nIncludes an 8-page 11-3/4\" × 11-3/4\" booklet with photographs and original liner notes, catalog number 8869794631.\n\nTrack durations are not published on this release.\n\nFirst catalog number (MFSL 2-45011) on box spine, labels.\nSecond catalog number (88697943631) on box back, booklet, in label matrices.\n\nLabels:\nMoFi, Columbia, Sony Music Commercial Music Group logos appear on box back, booklet.\nMoFi and Columbia logos appear on labels.\n\nBox back:\nProduction and Mastering by Mobile Fidelity Sound Lab\nSpecially Plated and Pressed on 180 grams of High Definition Vinyl\n- Special Static Free - Dust Free Inner Sleeve\n- Heavy Duty Protective Packaging\n- Mastered from the Original Master Tapes\nDistributed by Mobile Fidelity Sound Lab, Inc."
+  },
+  {
+   "id": 18884065,
+   "title": "Miles Davis - Kind Of Blue",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "200 g, Clarity Vinyl",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Numbered",
+      "Reissue",
+      "Remastered",
+      "Repress",
+      "Stereo"
+     ]
+    },
+    {
+     "name": "Box Set",
+     "qty": "1",
+     "descriptions": [
+      "Deluxe Edition",
+      "Limited Edition"
+     ]
+    }
+   ],
+   "notes": "© 1959, 2020 Columbia Records, a division of Sony Music Entertainment / Originally released 1959.\nAll rights reserved by Columbia Records, a division of Sony Music Entertainment /\nManufactured for Analogue productions by Sony Music Entertainment.\n\nHandmade limited run reissue.\nPressed 33 1/3 RPM LP, limited to 25,000 numbered copies.\nHoused in a full-colour, tip-on, Stoughton, gatefold jacket inside a textured slip-case w/ leatherette dowell featuring gold-foil stamp numbering.\nRemastered directly from the original 3-Track master tapes by Bernie Grundman.\nPressed using Clarity Vinyl® on a manual Finebilt press.\n\nJulian Adderley, courtesy of Riverside Records.\nWyn Kelly, courtesy of Riverside Records."
+  },
+  {
+   "id": 20835166,
+   "title": "The Algorithm - Brute Force",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "3",
+     "text": "Black Vinyl",
+     "descriptions": [
+      "LP"
+     ]
+    },
+    {
+     "name": "All Media",
+     "qty": "1",
+     "text": "180g",
+     "descriptions": [
+      "Album",
+      "Deluxe Edition",
+      "Limited Edition"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 30443351,
+   "title": "Pink Floyd - The Dark Side Of The Moon",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "2",
+     "text": "Clear, 180g, 50th Anniversary Collector's Edition",
+     "descriptions": [
+      "LP",
+      "Single Sided",
+      "Album",
+      "Reissue",
+      "Remastered",
+      "Repress",
+      "Stereo"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 32702064,
+   "title": "Nirvana - Nevermind",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Metallic Silver, Obi",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Limited Edition",
+      "Reissue",
+      "Stereo"
+     ]
+    }
+   ],
+   "notes": null
+  },
+  {
+   "id": 37010967,
+   "title": "Nirvana - Nevermind",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Blue and White Splatter on Clear",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Limited Edition",
+      "Reissue",
+      "Repress",
+      "Stereo"
+     ]
+    }
+   ],
+   "notes": "Limited to 2500 copies\nIt includes an insert with stories and interviews behind the music. \nRough Trade Exclusive.\nRepress of [r12885936]"
+  },
+  {
+   "id": 38873442,
+   "title": "Michael Jackson - Thriller",
+   "formats": [
+    {
+     "name": "Vinyl",
+     "qty": "1",
+     "text": "Red & Black Marble",
+     "descriptions": [
+      "LP",
+      "Album",
+      "Reissue",
+      "Stereo"
+     ]
+    }
+   ],
+   "notes": null
+  }
+ ]
+}
