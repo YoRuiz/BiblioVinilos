@@ -1,0 +1,61 @@
+# 03 · Tareas — BiblioVinilo v1
+
+> Orden de implementación. Cada tarea indica los requisitos que cubre.
+> Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · ⛔ bloqueada por una pregunta abierta · ⏸️ aplazada.
+> Revisión 4 (2026-12-14): todas las preguntas resueltas; ninguna tarea bloqueada. Copia de seguridad aplazada.
+
+## Fase 0 · Cimientos
+- [x] **T-00** Crear el proyecto Android (Kotlin, Compose, Hilt, Room, version catalog), `minSdk` 31 y `targetSdk` al último estable. *Hecho:* compila y arranca en el móvil con navegación vacía entre Biblioteca, Wishlist y Buscar. — _Hecho 2026-12-14. Verificado en emulador API 37 (no había móvil conectado; pendiente probar en el móvil real). Desviación: `compileSdk` 37.2 (lo exige Compose 1.13); `targetSdk` 37._
+- [x] **T-01** Configurar el Secrets Gradle Plugin: `secrets.properties` (ignorado) y `secrets.defaults.properties` (versionado) → `BuildConfig.DISCOGS_TOKEN` y `BuildConfig.USER_AGENT`. [P-08] — _Hecho 2026-12-14 con Secrets Gradle Plugin 2.0.1 (compatible con AGP 9.5)._
+- [~] **T-02** Tema propio escandinavo pop (paleta fija claro/oscuro, DM Sans, formas), strings en español, componentes base. [Espec. §5, RNF-06, RNF-07, RNF-08] — _En curso: paleta fija claro/oscuro aplicada en T-00; faltan DM Sans, formas y componentes base._
+- [ ] **T-05** Logo placeholder + icono adaptativo + splash. [Espec. §5]
+- [ ] **T-03** Generar el *keystore* de release (fuera del repo), configurar la firma y documentar dónde se guarda. [RNF-11]
+- [x] **T-04** Registrar ADR-001 (stack nativo), ADR-002 (local-first sin backend), ADR-003 (Spotify aplazado). — _Hecho 2026-12-14 (`specs/adr/`)._
+
+## Fase 1 · Datos locales
+- [ ] **T-10** Entidades, DAOs y base de datos Room con esquema exportado; `UNIQUE(release_id)` en `collection_item`. [Plan §4, R-01…R-04]
+- [ ] **T-11** `ReleaseRepository` y `CollectionRepository` con tests, incluidas las reglas R-01…R-04.
+- [ ] **T-12** Reglas de dominio: `artistSortKey`, `titleSortKey`, comparadores y agrupaciones por artista/año/título. Tests unitarios. [RF-07]
+
+## Fase 2 · Catálogo
+- [ ] **T-20** OkHttp con interceptores: autenticación, User-Agent, limitador de 60 peticiones/minuto y reintento ante 429. [RNF-05]
+- [ ] **T-21** Adaptador Discogs (búsqueda por código de barras/texto, detalle). Tests con fixtures + **prueba manual** del token con una búsqueda real.
+- [ ] **T-22** Adaptador MusicBrainz + Cover Art Archive como respaldo. [RF-02]
+- [ ] **T-23** `extractParticularities` y `parseVinylColor` con tests sobre ediciones reales (color, 180 g, gatefold, limitada, picture disc). [RF-04, RF-10]
+
+## Fase 3 · Escáner y búsqueda
+- [ ] **T-30** Escáner con CameraX + ML Kit (EAN-13/UPC-A/EAN-8, linterna, permisos). [RF-01]
+- [ ] **T-31** Flujo código de barras → 0/1/N resultados con selector de ediciones. [RF-02]
+- [ ] **T-32** Búsqueda manual por texto y número de catálogo; navegación obra → ediciones. [RF-03]
+
+## Fase 4 · Ficha y listas
+- [ ] **T-40** Ficha completa de edición. [RF-04]
+- [ ] **T-41** Añadir a Biblioteca/Wishlist con descarga local de imágenes. [RF-05, RF-06, RNF-10]
+- [ ] **T-42** Mover Wishlist → Biblioteca. [RF-09]
+- [ ] **T-43** Borrar con confirmación y deshacer (Snackbar). [RF-08]
+
+## Fase 5 · Colección
+- [ ] **T-50** Pantallas Biblioteca y Wishlist: vista lista, ordenación (artista/año/alfabético), cabeceras de sección, contador, filtro de texto. [RF-07]
+- [ ] **T-52** Vista Estantería: `ShelfRow` con baldas de madera, portadas de frente y vinilo asomando en su color. [RF-07, Espec. §5]
+- [ ] **T-51** Rendimiento con 2.000 elementos sintéticos (Baseline Profile si hace falta). [RNF-02]
+
+## Fase 6 · Visor 3D
+- [ ] **T-60** **Spike**: SceneView/Filament en Compose con un disco y una textura; medir fps en el móvil real. Resultado en ADR-004.
+- [ ] **T-61** Escena: funda + vinilo + etiqueta, gestos de giro y zoom. [RF-10]
+- [ ] **T-62** Color/picture disc según particularidades; animación de sacar el disco.
+- [ ] **T-63** Carga diferida y fallback 2D. [RNF-04]
+
+## Fase 7 · Ajustes
+- [ ] **T-71** Pantalla de ajustes (DataStore): orden y vista por defecto, acerca de. [RF-13]
+
+## Fase 8 · Distribución
+- [ ] **T-80** APK de release firmado; instrucciones de instalación y actualización (`adb install -r`). [C-03, RNF-11]
+- [ ] **T-81** E2E con Maestro del flujo principal.
+- [ ] **T-82** Prueba de actualización: instalar la versión N, añadir discos, instalar N+1 → los datos siguen ahí. [RNF-11]
+
+## ⏸️ Aplazadas
+- [ ] **T-S1** Resolución del enlace de Spotify vía MusicBrainz. [RF-11]
+- [ ] **T-S2** Resolución vía API de Spotify (requiere Premium). [RF-11]
+- [ ] **T-S3** Botón "Abrir en Spotify" y caché del resultado. [RF-11]
+- [ ] **T-B1** Exportar ZIP e importar (fusionar/reemplazar). [RF-12]
+- [ ] **T-B2** Reglas de Auto Backup y verificación de restauración. [RF-12]

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BiblioVinilo</string>
+
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_wishlist">Wishlist</string>
+    <string name="nav_search">Buscar</string>
+
+    <string name="library_empty">Tu estantería está esperando su primer disco</string>
+    <string name="wishlist_empty">Aquí irán los discos que te gustaría tener</string>
+    <string name="search_placeholder">Pronto podrás escanear o buscar tus vinilos</string>
+</resources>

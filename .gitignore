@@ -1,0 +1,20 @@
+# Secretos (P-08) — NUNCA versionar
+secrets.properties
+local.properties
+.env
+*.jks
+*.keystore
+keystore.properties
+
+# Gradle / Android Studio
+.gradle/
+build/
+/captures
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+.kotlin/
+*.apk
+*.aab
+.DS_Store
