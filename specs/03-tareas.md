@@ -18,7 +18,7 @@
 - [x] **T-12** Reglas de dominio: `artistSortKey`, `titleSortKey`, comparadores y agrupaciones por artista/año/título. Tests unitarios. [RF-07] — _Hecho 2026-12-14 (`domain/sort`). Artículos: the, a, an, el, la, los, las, lo, les, le, l', die, der, das, il, gli. "Varios artistas" → clave "varios" (sección V). Títulos o artistas que empiezan por número o símbolo van a una sección "#" al principio. Al ordenar por año se puede agrupar por año o por década; el valor por defecto queda pendiente de P-13 (no bloquea: lo usa T-50). 16 tests unitarios._
 
 ## Fase 2 · Catálogo
-- [ ] **T-20** OkHttp con interceptores: autenticación, User-Agent, limitador de 60 peticiones/minuto y reintento ante 429. [RNF-05]
+- [x] **T-20** OkHttp con interceptores: autenticación, User-Agent, limitador de 60 peticiones/minuto y reintento ante 429. [RNF-05] — _Hecho 2026-12-14 con OkHttp 5.5.1 (`data/network`). El token solo se envía a `api.discogs.com` y nunca va en la URL ni en logs (sin interceptor de logging). Limitador por host con ventana deslizante; reintento ante 429 con `Retry-After` (tope 60 s) o espera exponencial 1-2-4 s, y cada reintento pasa por el limitador. 15 tests con MockWebServer y reloj simulado. Pendiente: el límite de MusicBrainz (1 petición/s) se configura en T-22._
 - [ ] **T-21** Adaptador Discogs (búsqueda por código de barras/texto, detalle). Tests con fixtures + **prueba manual** del token con una búsqueda real.
 - [ ] **T-22** Adaptador MusicBrainz + Cover Art Archive como respaldo. [RF-02]
 - [ ] **T-23** `extractParticularities` y `parseVinylColor` con tests sobre ediciones reales (color, 180 g, gatefold, limitada, picture disc). [RF-04, RF-10]

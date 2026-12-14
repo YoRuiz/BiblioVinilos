@@ -1,0 +1,35 @@
+package com.bibliovinilo.data.network
+
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
+
+/**
+ * Cliente HTTP común (T-20, RNF-05). Orden de los interceptores:
+ * User-Agent → token de Discogs → reintento ante 429 → limitador (cada reintento pasa por él).
+ *
+ * Sin interceptor de logging a propósito: no debe registrarse la cabecera `Authorization`.
+ */
+object HttpClientFactory {
+
+    /** Discogs autenticado: 60 peticiones por minuto. */
+    const val DISCOGS_MAX_REQUESTS_PER_MINUTE = 60
+
+    fun create(
+        userAgent: String,
+        discogsToken: String,
+        limitsByHost: Map<String, RateLimiter> = defaultLimits(),
+        retry: RetryOn429Interceptor = RetryOn429Interceptor(),
+    ): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
+        .addInterceptor(UserAgentInterceptor(userAgent))
+        .addInterceptor(DiscogsAuthInterceptor(discogsToken))
+        .addInterceptor(retry)
+        .addInterceptor(RateLimitInterceptor(limitsByHost))
+        .build()
+
+    fun defaultLimits(): Map<String, RateLimiter> = mapOf(
+        DiscogsAuthInterceptor.DISCOGS_API_HOST to
+            RateLimiter(maxRequests = DISCOGS_MAX_REQUESTS_PER_MINUTE, windowMillis = 60_000),
+    )
+}
