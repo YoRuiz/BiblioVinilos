@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -57,6 +58,7 @@ class CollectionContentTest {
         query: String = "",
         kind: CollectionKind = CollectionKind.LIBRARY,
         canMove: Boolean = false,
+        view: CollectionView = CollectionView.LIST,
     ) = compose.setContent {
         BiblioViniloTheme {
             CollectionContent(
@@ -69,6 +71,8 @@ class CollectionContentTest {
                 onOpen = { events += "open:${it.externalId}" },
                 onMoveToLibrary = if (canMove) ({ events += "move:${it.externalId}" }) else null,
                 onRemove = { events += "remove:${it.externalId}" },
+                view = view,
+                onViewChange = { events += "view:$it" },
             )
         }
     }
@@ -166,6 +170,7 @@ class CollectionContentTest {
                     onQueryChange = {},
                     onOpen = {},
                     onRemove = { events += "remove:${it.externalId}" },
+                    view = CollectionView.LIST,
                 )
             }
         }
@@ -200,6 +205,45 @@ class CollectionContentTest {
         compose.onNodeWithText("«Abbey Road» de The Beatles dejará de estar en tu biblioteca. La wishlist no cambia.").assertIsDisplayed()
         compose.onNodeWithText("Cancelar").performClick()
         assertEquals("no", result)
+    }
+
+    // T-52 · Estantería: una parada por disco con «título, artista, año»; pulsar abre la ficha.
+    @Test
+    fun theShelfShowsEachRecordAndOpensIt() {
+        show(view = CollectionView.SHELF)
+        compose.onNodeWithContentDescription("Abbey Road, The Beatles, 1969").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Now 1, Varios artistas, 2004").assertExists()
+        compose.onNodeWithContentDescription("Debut, Björk").assertExists()
+        compose.onNodeWithContentDescription("Abbey Road, The Beatles, 1969").performClick()
+        assertEquals(listOf("open:ext-2"), events)
+    }
+
+    // T-52 · en la estantería no se desliza: pulsación larga con «Lo tengo» y «Borrar».
+    @Test
+    fun longPressOnTheShelfOffersGotItAndRemove() {
+        show(kind = CollectionKind.WISHLIST, canMove = true, view = CollectionView.SHELF)
+        compose.onNodeWithContentDescription("Abbey Road, The Beatles, 1969").performTouchInput { longClick() }
+        compose.onNodeWithText("Lo tengo").performClick()
+        compose.onNodeWithContentDescription("Abbey Road, The Beatles, 1969").performTouchInput { longClick() }
+        compose.onNodeWithText("Borrar").performClick()
+        assertEquals(listOf("move:ext-2", "remove:ext-2"), events)
+    }
+
+    @Test
+    fun theShelfOffersTheSameAccessibilityActions() {
+        show(kind = CollectionKind.WISHLIST, canMove = true, view = CollectionView.SHELF)
+        val node = compose.onNodeWithContentDescription("Abbey Road, The Beatles, 1969").fetchSemanticsNode()
+        val labels = node.config[SemanticsActions.CustomActions].map { it.label }
+        assertEquals(listOf("Lo tengo", "Borrar"), labels)
+        compose.runOnIdle { node.config[SemanticsActions.CustomActions].last().action() }
+        assertEquals(listOf("remove:ext-2"), events)
+    }
+
+    @Test
+    fun theToggleSwitchesBetweenShelfAndList() {
+        show(view = CollectionView.SHELF)
+        compose.onNodeWithContentDescription("Ver como lista").performClick()
+        assertEquals(listOf("view:LIST"), events)
     }
 
     @Test

@@ -7,6 +7,9 @@ import com.bibliovinilo.data.db.CollectionList
 import com.bibliovinilo.data.db.ReleaseEntity
 import com.bibliovinilo.di.CatalogModule
 import com.bibliovinilo.domain.sort.CollectionSort
+import com.bibliovinilo.domain.catalog.VinylColor
+import com.bibliovinilo.domain.catalog.VinylFinish
+import com.bibliovinilo.domain.sort.Section
 import com.bibliovinilo.domain.sort.SectionKey
 import com.bibliovinilo.domain.sort.SortKeys
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -117,6 +120,28 @@ class CollectionStateTest {
         val loaded = flow.first() as CollectionState.Loaded
         assertEquals(6, loaded.total)
         assertEquals(SectionKey.Decade(1960), loaded.sections.first().key)
+    }
+
+    // T-52: cada sección se reparte en baldas; la última puede ir incompleta.
+    @Test
+    fun `sections are split into shelves of the given width`() = runTest {
+        val loaded = state(CollectionSort.YEAR_ASC) as CollectionState.Loaded
+        val seventies = loaded.sections[1]
+        assertEquals(listOf(2), seventies.shelves(3).map { it.items.size })
+        assertEquals(listOf(1, 1), seventies.shelves(1).map { it.items.size })
+        val all = Section(SectionKey.Letter('X'), items)
+        assertEquals(listOf(3, 3), all.shelves(3).map { it.items.size })
+        assertEquals(listOf(4, 2), all.shelves(4).map { it.items.size })
+        assertEquals("Claves únicas para la lista", 2, all.shelves(4).map { it.key }.toSet().size)
+    }
+
+    @Test
+    fun `items carry the stored vinyl colour or black`() {
+        val red = entry("9", "Artista", "Rojo", 2020).let {
+            it.copy(release = it.release.copy(vinylColor = "red", vinylColorHex = "#C62828"))
+        }.toItem(json)
+        assertEquals(VinylColor("red", "#C62828", VinylFinish.SOLID), red.vinyl)
+        assertEquals(VinylColor.BLACK, items.first().vinyl)
     }
 
     @Test

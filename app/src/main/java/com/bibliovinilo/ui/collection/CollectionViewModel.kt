@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
+/** Las dos vistas de RF-07. */
+enum class CollectionView { SHELF, LIST }
+
 /** Estado de una lista de la colección (RF-07). */
 sealed interface CollectionState {
     data object Loading : CollectionState
@@ -121,6 +124,13 @@ abstract class CollectionViewModel(
     val sort: StateFlow<CollectionSort> = savedState.getStateFlow(KEY_SORT, CollectionSort.ARTIST)
     val query: StateFlow<String> = savedState.getStateFlow(KEY_QUERY, "")
 
+    /** Estantería por defecto (RF-07); cuando exista Ajustes (RF-13) saldrá de allí. */
+    val view: StateFlow<CollectionView> = savedState.getStateFlow(KEY_VIEW, CollectionView.SHELF)
+
+    fun onViewChange(value: CollectionView) {
+        savedState[KEY_VIEW] = value
+    }
+
     val state: StateFlow<CollectionState> =
         collectionState(repository.observeList(list).map { entries -> entries.map { it.toItem(json) } }, sort, query)
             .flowOn(Dispatchers.Default)
@@ -137,6 +147,7 @@ abstract class CollectionViewModel(
     private companion object {
         const val KEY_SORT = "sort"
         const val KEY_QUERY = "query"
+        const val KEY_VIEW = "view"
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

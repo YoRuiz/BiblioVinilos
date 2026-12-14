@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ViewList
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -107,6 +110,7 @@ private fun CollectionRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sort by viewModel.sort.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
+    val view by viewModel.view.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val pendingRemoval by viewModel.pendingRemoval.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -134,6 +138,8 @@ private fun CollectionRoute(
             query = query,
             onSortChange = viewModel::onSortChange,
             onQueryChange = viewModel::onQueryChange,
+            view = view,
+            onViewChange = viewModel::onViewChange,
             onOpen = { onOpenRelease(it.externalId) },
             onMoveToLibrary = onMoveToLibrary,
             onRemove = viewModel::requestRemove,
@@ -201,6 +207,8 @@ fun CollectionContent(
     onMoveToLibrary: ((CollectionItem) -> Unit)? = null,
     /** Deslizar hacia la izquierda o la acción «Borrar» de TalkBack (RF-08). */
     onRemove: (CollectionItem) -> Unit = {},
+    view: CollectionView = CollectionView.SHELF,
+    onViewChange: (CollectionView) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
         Row(
@@ -240,10 +248,16 @@ fun CollectionContent(
                     shape = MaterialTheme.shapes.extraLarge,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 )
-                SortChips(sort, onSortChange, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SortChips(sort, onSortChange, Modifier.weight(1f))
+                    ViewToggle(view, onViewChange)
+                }
                 if (state.shown == 0) {
                     EmptyState(stringResource(R.string.collection_no_matches, query.trim()), labelColor = BiblioPalette.Sky)
                 } else {
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                    // Ancho útil de la balda: los márgenes de ShelfRow (20 + 6 dp a cada lado).
+                    val columns = ((maxWidth - 52.dp) / SHELF_SLOT_MIN_WIDTH).toInt().coerceAtLeast(2)
                     LazyColumn(
                         modifier = Modifier.fillMaxSize().testTag(COLLECTION_LIST),
                         contentPadding = PaddingValues(bottom = 24.dp),
@@ -251,6 +265,19 @@ fun CollectionContent(
                         state.sections.forEach { section ->
                             stickyHeader(key = "header-${section.key}", contentType = "header") {
                                 SectionTitle(sectionLabel(section.key))
+                            }
+                            if (view == CollectionView.SHELF) {
+                                items(section.shelves(columns), key = { it.key }, contentType = { "shelf" }) { shelf ->
+                                    ShelfRow(
+                                        shelf,
+                                        columns,
+                                        onOpen = onOpen,
+                                        onRemove = onRemove,
+                                        onMoveToLibrary = onMoveToLibrary,
+                                        modifier = Modifier.animateItem(),
+                                    )
+                                }
+                                return@forEach
                             }
                             items(section.items, key = { it.releaseId }, contentType = { "item" }) { item ->
                                 SwipeableRow(item, onMove = onMoveToLibrary, onRemove = onRemove, Modifier.animateItem()) {
@@ -264,9 +291,22 @@ fun CollectionContent(
                             }
                         }
                     }
+                    }
                 }
             }
         }
+    }
+}
+
+/** Cambia entre Estantería y Lista (RF-07); el icono muestra la vista a la que se pasa. */
+@Composable
+private fun ViewToggle(view: CollectionView, onViewChange: (CollectionView) -> Unit) {
+    val toList = view == CollectionView.SHELF
+    IconButton(onClick = { onViewChange(if (toList) CollectionView.LIST else CollectionView.SHELF) }) {
+        Icon(
+            if (toList) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView,
+            contentDescription = stringResource(if (toList) R.string.collection_view_list else R.string.collection_view_shelf),
+        )
     }
 }
 

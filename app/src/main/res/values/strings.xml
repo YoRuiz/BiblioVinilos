@@ -31,6 +31,9 @@
     <string name="collection_remove_confirm">Borrar</string>
     <string name="collection_remove_cancel">Cancelar</string>
     <string name="collection_undo">Deshacer</string>
+    <string name="collection_view_list">Ver como lista</string>
+    <string name="collection_view_shelf">Ver como estantería</string>
+    <string name="collection_open">Abrir la ficha</string>
     <string name="collection_remove_failed">No se ha podido borrar</string>
     <string name="library_remove_title">¿Borrar de tu biblioteca?</string>
     <string name="library_remove_text">«%1$s» de %2$s dejará de estar en tu biblioteca. La wishlist no cambia.</string>
