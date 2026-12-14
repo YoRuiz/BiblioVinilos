@@ -75,6 +75,7 @@ Mostrar toda la información disponible:
 - **Particularidades:** color de vinilo, gramaje, limitada/numerada, gatefold, picture disc, reedición/remaster, insertos, notas de la edición, identificadores de matriz.
 - Indicador de si ya está en Biblioteca o Wishlist.
 - Enlace "Ver en Discogs/MusicBrainz" (fuente de los datos).
+- Si los datos vienen de Discogs, aviso "Data provided by Discogs" enlazado a la página de la edición en discogs.com (términos de la API, ADR-005).
 - Reservar espacio en el diseño para el futuro enlace a Spotify (RF-11, aplazado), sin mostrarlo.
 
 ### RF-05 · Añadir a la Biblioteca

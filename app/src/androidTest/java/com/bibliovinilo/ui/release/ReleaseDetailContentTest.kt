@@ -1,6 +1,7 @@
 package com.bibliovinilo.ui.release
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -37,8 +38,19 @@ class ReleaseDetailContentTest {
 
     private val opened = mutableListOf<String>()
 
-    private fun show(status: ListStatus = ListStatus.NONE) = compose.setContent {
-        BiblioViniloTheme { ReleaseDetailContent(detail, status, onOpenSource = { opened += it }) }
+    private val pressed = mutableListOf<String>()
+
+    private fun show(status: ListStatus = ListStatus.NONE, saving: Boolean = false) = compose.setContent {
+        BiblioViniloTheme {
+            ReleaseDetailContent(
+                detail,
+                status,
+                onOpenSource = { opened += it },
+                saving = saving,
+                onAddToLibrary = { pressed += "library" },
+                onAddToWishlist = { pressed += "wishlist" },
+            )
+        }
     }
 
     private fun scrollTo(text: String) =
@@ -125,5 +137,44 @@ class ReleaseDetailContentTest {
         show(ListStatus.WISHLIST)
         compose.onNodeWithText("En tu wishlist").assertIsDisplayed()
         assertEquals(emptyList<String>(), opened)
+    }
+
+    // RF-05 / RF-06: botones según la lista en la que esté la edición.
+    @Test
+    fun aNewEditionOffersBothLists() {
+        show()
+        compose.onNodeWithText("Añadir a mi biblioteca").performClick()
+        compose.onNodeWithText("Añadir a la wishlist").performClick()
+        assertEquals(listOf("library", "wishlist"), pressed)
+    }
+
+    @Test
+    fun aWishlistEditionOnlyOffersTheLibrary() {
+        show(ListStatus.WISHLIST)
+        compose.onNodeWithText("Añadir a la wishlist").assertDoesNotExist()
+        compose.onNodeWithText("Añadir a mi biblioteca").performClick()
+        assertEquals(listOf("library"), pressed)
+    }
+
+    // RF-05 · Escenario: La edición ya está en la Biblioteca → no se ofrece "Añadir a mi biblioteca" (R-01).
+    @Test
+    fun aLibraryEditionIsNotOfferedAgain() {
+        show(ListStatus.LIBRARY)
+        compose.onNodeWithText("Añadir a mi biblioteca").assertDoesNotExist()
+        compose.onNodeWithText("Añadir a la wishlist").assertIsDisplayed()
+    }
+
+    @Test
+    fun buttonsAreDisabledWhileSaving() {
+        show(saving = true)
+        compose.onNodeWithText("Añadir a mi biblioteca").assertIsNotEnabled()
+        compose.onNodeWithText("Añadir a la wishlist").assertIsNotEnabled()
+    }
+
+    // ADR-005: atribución obligatoria junto a los datos de Discogs.
+    @Test
+    fun discogsDataIsAttributed() {
+        show()
+        compose.onNodeWithText("Data provided by Discogs").assertIsDisplayed()
     }
 }

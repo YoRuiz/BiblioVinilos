@@ -57,6 +57,16 @@
     <string name="release_years">Edición de %1$d · Original de %2$d</string>
     <string name="release_in_library">En tu biblioteca</string>
     <string name="release_in_wishlist">En tu wishlist</string>
+    <string name="release_add_library">Añadir a mi biblioteca</string>
+    <string name="release_add_wishlist">Añadir a la wishlist</string>
+    <string name="release_added_library">Añadido a tu biblioteca</string>
+    <string name="release_moved_library">Movido de la wishlist a tu biblioteca</string>
+    <string name="release_added_wishlist">Añadido a tu wishlist</string>
+    <string name="release_already_owned">Ya lo tienes</string>
+    <string name="release_already_wishlist">Ya está en tu wishlist</string>
+    <string name="release_save_failed">No se ha podido guardar. Inténtalo de nuevo.</string>
+    <!-- Texto exigido por los términos de la API de Discogs (ADR-005): no se traduce. -->
+    <string name="discogs_attribution" translatable="false">Data provided by Discogs</string>
     <string name="release_gallery_position">%1$d / %2$d</string>
     <string name="release_section_edition">Edición</string>
     <string name="release_section_tracks">Canciones</string>

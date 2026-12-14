@@ -1,5 +1,6 @@
 package com.bibliovinilo.data.repository
 
+import com.bibliovinilo.data.db.CatalogSource
 import com.bibliovinilo.data.db.ReleaseDao
 import com.bibliovinilo.data.db.ReleaseEntity
 import java.util.UUID
@@ -9,8 +10,8 @@ import javax.inject.Singleton
 /**
  * Instantáneas locales de ediciones (P-04).
  *
- * Por ahora trabaja con [ReleaseEntity]; el paso desde los modelos de catálogo
- * se añadirá con los adaptadores (T-21) y el alta con imágenes (T-41).
+ * El paso desde la ficha del catálogo está en [toSnapshot] y el alta con portada en
+ * [CollectionService] (T-41).
  */
 @Singleton
 class ReleaseRepository @Inject constructor(
@@ -30,6 +31,14 @@ class ReleaseRepository @Inject constructor(
     }
 
     suspend fun getById(id: String): ReleaseEntity? = releaseDao.getById(id)
+
+    suspend fun findByExternalId(source: CatalogSource, externalId: String): ReleaseEntity? =
+        releaseDao.findByExternalId(source, externalId)
+
+    /** Anota la portada descargada (RNF-10). */
+    suspend fun setCoverPath(id: String, path: String) {
+        releaseDao.getById(id)?.let { releaseDao.update(it.copy(coverLocalPath = path)) }
+    }
 
     /**
      * Borra las instantáneas que no están en ninguna lista y las devuelve, para que

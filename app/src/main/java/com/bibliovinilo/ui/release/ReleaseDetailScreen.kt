@@ -1,5 +1,20 @@
 package com.bibliovinilo.ui.release
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +53,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -79,31 +95,66 @@ import com.bibliovinilo.ui.components.PillButton
 import com.bibliovinilo.ui.components.PillButtonStyle
 import com.bibliovinilo.ui.search.messageRes
 import com.bibliovinilo.ui.theme.BiblioPalette
+import kotlinx.coroutines.launch
 
 @Composable
 fun ReleaseDetailScreen(onBack: () -> Unit, viewModel: ReleaseDetailViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        IconButton(onClick = onBack, modifier = Modifier.padding(4.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
-        }
-        when (val current = state) {
-            ReleaseDetailState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+    val snackbar = remember { SnackbarHostState() }
+    DetailMessageEffect(message, snackbar, onShown = viewModel::messageShown)
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            IconButton(onClick = onBack, modifier = Modifier.padding(4.dp)) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
-            is ReleaseDetailState.Failed -> EmptyState(
-                message = stringResource(current.reason.messageRes()),
-                labelColor = BiblioPalette.Coral,
-                action = { PillButton(stringResource(R.string.action_retry), viewModel::retry, icon = Icons.Rounded.Refresh) },
-            )
-            is ReleaseDetailState.Loaded -> ReleaseDetailContent(
-                detail = current.detail,
-                status = current.status,
-                onOpenSource = { url -> uriHandler.openUri(url) },
-            )
+            when (val current = state) {
+                ReleaseDetailState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+                }
+                is ReleaseDetailState.Failed -> EmptyState(
+                    message = stringResource(current.reason.messageRes()),
+                    labelColor = BiblioPalette.Coral,
+                    action = { PillButton(stringResource(R.string.action_retry), viewModel::retry, icon = Icons.Rounded.Refresh) },
+                )
+                is ReleaseDetailState.Loaded -> ReleaseDetailContent(
+                    detail = current.detail,
+                    status = current.status,
+                    onOpenSource = { url -> uriHandler.openUri(url) },
+                    saving = current.saving,
+                    onAddToLibrary = viewModel::addToLibrary,
+                    onAddToWishlist = viewModel::addToWishlist,
+                )
+            }
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+    }
+}
+
+/**
+ * Muestra el aviso una vez y lo da por visto. El aviso se lanza en un ámbito propio: al darlo
+ * por visto el mensaje pasa a `null` y eso no debe cancelar el que se está mostrando.
+ */
+@Composable
+fun DetailMessageEffect(message: DetailMessage?, snackbar: SnackbarHostState, onShown: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val text = message?.let { stringResource(it.textRes()) }
+    LaunchedEffect(message) {
+        if (text != null) {
+            scope.launch { snackbar.showSnackbar(text) }
+            onShown()
         }
     }
+}
+
+private fun DetailMessage.textRes(): Int = when (this) {
+    DetailMessage.ADDED_TO_LIBRARY -> R.string.release_added_library
+    DetailMessage.MOVED_TO_LIBRARY -> R.string.release_moved_library
+    DetailMessage.ADDED_TO_WISHLIST -> R.string.release_added_wishlist
+    DetailMessage.ALREADY_OWNED -> R.string.release_already_owned
+    DetailMessage.ALREADY_IN_WISHLIST -> R.string.release_already_wishlist
+    DetailMessage.SAVE_FAILED -> R.string.release_save_failed
 }
 
 /** Contenido de la ficha (RF-04): disco, edición, particularidades, canciones, créditos y fuente. */
@@ -114,6 +165,9 @@ fun ReleaseDetailContent(
     status: ListStatus,
     onOpenSource: (String) -> Unit,
     modifier: Modifier = Modifier,
+    saving: Boolean = false,
+    onAddToLibrary: () -> Unit = {},
+    onAddToWishlist: () -> Unit = {},
 ) {
     val info = remember(detail) { ReleaseInfo.of(detail) }
     LazyColumn(
@@ -127,8 +181,12 @@ fun ReleaseDetailContent(
                 Text(detail.title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
                 Text(detail.artistDisplay, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 yearsLine(detail.year, detail.originalYear)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-                if (status != ListStatus.NONE) StatusPill(status, Modifier.padding(top = 6.dp))
+                if (detail.source == CatalogSourceId.DISCOGS) detail.sourceUrl?.let { DiscogsAttribution(it) }
+                AnimatedStatusPill(status, Modifier.padding(top = 6.dp))
             }
+        }
+        item(key = "actions") {
+            AddButtons(status, saving, onAddToLibrary, onAddToWishlist)
         }
         if (info.particularities.isNotEmpty()) {
             item(key = "particularities") {
@@ -272,6 +330,61 @@ private fun yearsLine(year: Int?, originalYear: Int?): String? = when {
     year == null -> stringResource(R.string.release_original_year, originalYear ?: 0)
     originalYear == null || originalYear == year -> stringResource(R.string.release_edition_year, year)
     else -> stringResource(R.string.release_years, year, originalYear)
+}
+
+/**
+ * Botones de RF-05 y RF-06 según dónde esté la edición:
+ * - en ninguna lista: añadir a la Biblioteca o a la Wishlist;
+ * - en la Wishlist: solo a la Biblioteca, que la mueve (RF-09); no se ofrece repetir (R-01);
+ * - en la Biblioteca: no se ofrece añadirla otra vez (R-01); «Añadir a la wishlist» avisa
+ *   «Ya lo tienes» sin añadir (R-03).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddButtons(status: ListStatus, saving: Boolean, onAddToLibrary: () -> Unit, onAddToWishlist: () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (status != ListStatus.LIBRARY) {
+            PillButton(stringResource(R.string.release_add_library), onAddToLibrary, icon = Icons.Rounded.LibraryMusic, enabled = !saving)
+        }
+        if (status != ListStatus.WISHLIST) {
+            PillButton(
+                stringResource(R.string.release_add_wishlist),
+                onAddToWishlist,
+                style = if (status == ListStatus.LIBRARY) PillButtonStyle.Outlined else PillButtonStyle.Tonal,
+                icon = Icons.Rounded.Favorite,
+                enabled = !saving,
+            )
+        }
+    }
+}
+
+/** «Data provided by Discogs» enlazado a la edición, como exigen los términos de la API (ADR-005). */
+@Composable
+private fun DiscogsAttribution(url: String) {
+    Text(
+        buildAnnotatedString {
+            withLink(LinkAnnotation.Url(url, TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline)))) {
+                append(stringResource(R.string.discogs_attribution))
+            }
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** El indicador entra con un rebote ligero al añadir la edición (§5: microanimaciones optimistas). */
+@Composable
+private fun AnimatedStatusPill(status: ListStatus, modifier: Modifier = Modifier) {
+    var shown by remember { mutableStateOf(status) }
+    if (status != ListStatus.NONE) shown = status
+    AnimatedVisibility(
+        visible = status != ListStatus.NONE,
+        enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
+        exit = fadeOut(),
+        modifier = modifier,
+    ) {
+        StatusPill(shown)
+    }
 }
 
 @Composable

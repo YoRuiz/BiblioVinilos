@@ -1,6 +1,9 @@
 package com.bibliovinilo.ui.release
 
 import androidx.lifecycle.SavedStateHandle
+import com.bibliovinilo.domain.AddToLibraryResult
+import com.bibliovinilo.domain.AddToWishlistResult
+import com.bibliovinilo.domain.CollectionActions
 import com.bibliovinilo.domain.CollectionStatusReader
 import com.bibliovinilo.domain.ListStatus
 import com.bibliovinilo.domain.catalog.CatalogException
@@ -59,8 +62,27 @@ class ReleaseDetailViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
+    private class FakeActions : CollectionActions {
+        var library: AddToLibraryResult = AddToLibraryResult.Added
+        var wishlist: AddToWishlistResult = AddToWishlistResult.Added
+        var error: Exception? = null
+        val saved = mutableListOf<String>()
+        override suspend fun addToLibrary(detail: ReleaseDetail): AddToLibraryResult {
+            error?.let { throw it }
+            saved += "library:" + detail.externalId
+            return library
+        }
+        override suspend fun addToWishlist(detail: ReleaseDetail): AddToWishlistResult {
+            error?.let { throw it }
+            saved += "wishlist:" + detail.externalId
+            return wishlist
+        }
+    }
+
+    private val actions = FakeActions()
+
     private fun viewModel(catalog: CatalogProvider) =
-        ReleaseDetailViewModel(SavedStateHandle(mapOf("externalId" to "9287809")), catalog, reader)
+        ReleaseDetailViewModel(SavedStateHandle(mapOf("externalId" to "9287809")), catalog, reader, actions)
 
     @Test
     fun `the record sheet shows whether the edition is already in a list`() {
@@ -84,5 +106,56 @@ class ReleaseDetailViewModelTest {
         vm.retry()
         assertEquals(ReleaseDetailState.Loaded(detail), vm.state.value)
         assertEquals(listOf("9287809", "9287809"), catalog.asked)
+    }
+
+    // RF-05 · Escenario: Añadir edición nueva
+    @Test
+    fun `adding to the library saves the edition and says so`() {
+        val vm = viewModel(FakeCatalog(detail = detail))
+        vm.addToLibrary()
+        assertEquals(listOf("library:9287809"), actions.saved)
+        assertEquals(DetailMessage.ADDED_TO_LIBRARY, vm.message.value)
+        assertEquals(false, (vm.state.value as ReleaseDetailState.Loaded).saving)
+        vm.messageShown()
+        assertEquals(null, vm.message.value)
+    }
+
+    // RF-05 · Escenario: La edición está en la Wishlist
+    @Test
+    fun `adding a wishlist edition to the library moves it`() {
+        actions.library = AddToLibraryResult.MovedFromWishlist
+        val vm = viewModel(FakeCatalog(detail = detail))
+        vm.addToLibrary()
+        assertEquals(DetailMessage.MOVED_TO_LIBRARY, vm.message.value)
+    }
+
+    // RF-06 · «Ya lo tienes»
+    @Test
+    fun `an owned edition is not added to the wishlist`() {
+        actions.wishlist = AddToWishlistResult.AlreadyOwned
+        val vm = viewModel(FakeCatalog(detail = detail))
+        vm.addToWishlist()
+        assertEquals(DetailMessage.ALREADY_OWNED, vm.message.value)
+
+        actions.wishlist = AddToWishlistResult.Added
+        vm.addToWishlist()
+        assertEquals(DetailMessage.ADDED_TO_WISHLIST, vm.message.value)
+    }
+
+    @Test
+    fun `a failed save is reported and the sheet stays usable`() {
+        actions.error = IllegalStateException("disco lleno")
+        val vm = viewModel(FakeCatalog(detail = detail))
+        vm.addToLibrary()
+        assertEquals(DetailMessage.SAVE_FAILED, vm.message.value)
+        assertEquals(ReleaseDetailState.Loaded(detail), vm.state.value)
+    }
+
+    @Test
+    fun `nothing is saved while the sheet is not loaded`() {
+        val vm = viewModel(FakeCatalog(CatalogException.RateLimited(), detail))
+        vm.addToLibrary()
+        vm.addToWishlist()
+        assertEquals(emptyList<String>(), actions.saved)
     }
 }

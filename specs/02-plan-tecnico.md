@@ -66,7 +66,7 @@ interface CatalogProvider {
 - Las URLs de imagen vienen **firmadas**: usarlas tal cual; descargar y guardar la imagen localmente al añadir el disco (RNF-10).
 - Endpoints: `GET /database/search?barcode=…&type=release&format=Vinyl`, `GET /database/search?q=…`, `GET /releases/{id}`, `GET /masters/{id}/versions`.
 - **Solo endpoints de base de datos (catálogo).** El token sirve para autenticar las consultas; no se usan endpoints de usuario (`/users/…/collection`, `/users/…/wants`, identidad, marketplace) (P-12).
-- Revisar los Términos de uso de la API respecto a almacenamiento local de datos e imágenes.
+- Términos de uso de la API (revisados el 2026-12-14, ADR-005): los datos de texto son CC0; las imágenes son de uso restringido (personal, no comercial, sin transferirlas). Se guardan solo las portadas de las ediciones que están en las listas y se borran al quitarlas. Atribución obligatoria: "Data provided by Discogs" enlazado junto a los datos y aviso de no afiliación en el README / «Acerca de».
 
 ### 3.2 MusicBrainz + Cover Art Archive — respaldo
 - Sin autenticación; límite ~1 petición/segundo con User-Agent identificativo.
