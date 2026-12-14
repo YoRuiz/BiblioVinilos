@@ -3,6 +3,10 @@ package com.bibliovinilo.ui.collection
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -47,6 +51,7 @@ class CollectionContentTest {
         state: CollectionState = CollectionState.Loaded(items.sectionsFor(sort), total = items.size, shown = items.size),
         query: String = "",
         kind: CollectionKind = CollectionKind.LIBRARY,
+        canMove: Boolean = false,
     ) = compose.setContent {
         BiblioViniloTheme {
             CollectionContent(
@@ -57,6 +62,7 @@ class CollectionContentTest {
                 onSortChange = { events += "sort:$it" },
                 onQueryChange = { events += "query:$it" },
                 onOpen = { events += "open:${it.externalId}" },
+                onMoveToLibrary = if (canMove) ({ events += "move:${it.externalId}" }) else null,
             )
         }
     }
@@ -103,6 +109,31 @@ class CollectionContentTest {
         compose.onNodeWithText("0 de 4").assertIsDisplayed()
         compose.onNodeWithText("Ningún disco coincide con «metallica»").assertIsDisplayed()
         compose.onNodeWithContentDescription("Borrar el filtro").assertExists()
+    }
+
+    // RF-09 · «Lo tengo» en cada disco de la Wishlist.
+    @Test
+    fun gotItButtonMovesTheRecord() {
+        show(kind = CollectionKind.WISHLIST, canMove = true)
+        compose.onNodeWithText("Pink Floyd · 1973").assertIsDisplayed()
+        compose.onAllNodesWithText("Lo tengo").onFirst().performClick()
+        assertEquals(listOf("move:ext-2"), events)
+    }
+
+    // RF-09 · «… (o deslizo)».
+    @Test
+    fun swipingRightMovesTheRecord() {
+        show(kind = CollectionKind.WISHLIST, canMove = true)
+        compose.onNodeWithText("Abbey Road").performTouchInput { swipeRight() }
+        compose.waitUntil(3_000) { events.isNotEmpty() }
+        assertEquals(listOf("move:ext-2"), events)
+    }
+
+    @Test
+    fun theLibraryHasNoGotItButton() {
+        show()
+        compose.onNodeWithText("Lo tengo").assertDoesNotExist()
+        compose.onNodeWithText("1973").assertIsDisplayed()
     }
 
     @Test

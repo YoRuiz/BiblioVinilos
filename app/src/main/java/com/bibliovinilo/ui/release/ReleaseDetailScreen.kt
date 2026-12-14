@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -53,7 +52,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -90,12 +88,12 @@ import com.bibliovinilo.domain.catalog.groupTracks
 import com.bibliovinilo.domain.catalog.identifierLines
 import com.bibliovinilo.domain.catalog.parseVinylColor
 import com.bibliovinilo.domain.catalog.releaseDateLabel
+import com.bibliovinilo.ui.components.SnackbarMessageEffect
 import com.bibliovinilo.ui.components.EmptyState
 import com.bibliovinilo.ui.components.PillButton
 import com.bibliovinilo.ui.components.PillButtonStyle
 import com.bibliovinilo.ui.search.messageRes
 import com.bibliovinilo.ui.theme.BiblioPalette
-import kotlinx.coroutines.launch
 
 @Composable
 fun ReleaseDetailScreen(onBack: () -> Unit, viewModel: ReleaseDetailViewModel = hiltViewModel()) {
@@ -137,16 +135,8 @@ fun ReleaseDetailScreen(onBack: () -> Unit, viewModel: ReleaseDetailViewModel = 
  * por visto el mensaje pasa a `null` y eso no debe cancelar el que se está mostrando.
  */
 @Composable
-fun DetailMessageEffect(message: DetailMessage?, snackbar: SnackbarHostState, onShown: () -> Unit) {
-    val scope = rememberCoroutineScope()
-    val text = message?.let { stringResource(it.textRes()) }
-    LaunchedEffect(message) {
-        if (text != null) {
-            scope.launch { snackbar.showSnackbar(text) }
-            onShown()
-        }
-    }
-}
+fun DetailMessageEffect(message: DetailMessage?, snackbar: SnackbarHostState, onShown: () -> Unit) =
+    SnackbarMessageEffect(message, message?.let { stringResource(it.textRes()) }, snackbar, onShown)
 
 private fun DetailMessage.textRes(): Int = when (this) {
     DetailMessage.ADDED_TO_LIBRARY -> R.string.release_added_library

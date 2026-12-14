@@ -11,7 +11,11 @@ import com.bibliovinilo.domain.sort.sectionsFor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
@@ -36,16 +40,36 @@ sealed interface CollectionState {
     ) : CollectionState
 }
 
+/** Avisos de la lista que se muestran en el snackbar. */
+sealed interface CollectionMessage {
+    /** RF-09: la edición ha pasado de la Wishlist a la Biblioteca. */
+    data class MovedToLibrary(val title: String) : CollectionMessage
+
+    data object MoveFailed : CollectionMessage
+}
+
 /**
  * Biblioteca o Wishlist ordenada, agrupada y filtrada, desde Room y sin conexión (RF-07, RNF-01).
  * El orden y el filtro se conservan al girar la pantalla o volver de la ficha.
  */
 abstract class CollectionViewModel(
     list: CollectionList,
-    repository: CollectionRepository,
+    protected val repository: CollectionRepository,
     json: Json,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
+
+    private val _message = MutableStateFlow<CollectionMessage?>(null)
+    val message: StateFlow<CollectionMessage?> = _message.asStateFlow()
+
+    /** El snackbar ya ha recogido el aviso. */
+    fun messageShown() {
+        _message.value = null
+    }
+
+    protected fun show(message: CollectionMessage) {
+        _message.value = message
+    }
 
     val sort: StateFlow<CollectionSort> = savedState.getStateFlow(KEY_SORT, CollectionSort.ARTIST)
     val query: StateFlow<String> = savedState.getStateFlow(KEY_QUERY, "")
@@ -96,4 +120,22 @@ class WishlistViewModel @Inject constructor(
     repository: CollectionRepository,
     json: Json,
     savedState: SavedStateHandle,
-) : CollectionViewModel(CollectionList.WISHLIST, repository, json, savedState)
+) : CollectionViewModel(CollectionList.WISHLIST, repository, json, savedState) {
+
+    /**
+     * RF-09 «Lo tengo»: pasa la edición a la Biblioteca conservando su fecha de alta en la
+     * Wishlist y anotando la de paso (T-11). Si ya no estaba en la Wishlist (doble pulsación,
+     * o se movió desde la ficha) no hace nada ni avisa.
+     */
+    fun moveToLibrary(item: CollectionItem) {
+        viewModelScope.launch {
+            try {
+                if (repository.moveToLibrary(item.releaseId)) show(CollectionMessage.MovedToLibrary(item.title))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                show(CollectionMessage.MoveFailed)
+            }
+        }
+    }
+}
