@@ -44,4 +44,10 @@ class EditionCandidateTest {
     fun `cover is used when there is no thumbnail`() {
         assertEquals("c", summary(emptyList(), thumb = null).toCandidate().thumbUrl)
     }
+
+    @Test
+    fun `the work is kept to reach the other editions`() {
+        assertEquals(null, summary(emptyList()).toCandidate().workId)
+        assertEquals("10362", summary(emptyList()).copy(masterId = "10362").toCandidate().workId)
+    }
 }

@@ -2,6 +2,7 @@ package com.bibliovinilo.data.catalog.musicbrainz
 
 import com.bibliovinilo.di.CatalogModule
 import com.bibliovinilo.domain.catalog.CatalogException
+import com.bibliovinilo.domain.catalog.PageToken
 import com.bibliovinilo.domain.catalog.CatalogSourceId
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.Dispatcher
@@ -124,13 +125,40 @@ class MusicBrainzCatalogProviderTest {
     fun `text search requires every word in title or artist and only vinyl`() = runTest {
         route("/ws/2/release", fixture("musicbrainz/search_text_dark_side_vinyl.json"))
 
-        val results = provider.searchByText("dark side floyd", catno = "SHVL 804")
+        val page = provider.searchByText("dark side floyd", catno = "SHVL 804")
+        val results = page.items
+        assertEquals(37, page.totalItems)
+        assertEquals(PageToken(CatalogSourceId.MUSICBRAINZ, 2), page.next)
 
         assertEquals(25, results.size)
         assertTrue(results.all { r -> r.formats.all { it.name.contains("Vinyl") } })
         val query = requireNotNull(requests.single().url.queryParameter("query"))
         assertTrue(query, query.contains("(release:dark OR artist:dark) AND (release:side OR artist:side)"))
         assertTrue(query, query.contains("catno:\"SHVL 804\""))
+    }
+
+    @Test
+    fun `second text page uses the offset`() = runTest {
+        route("/ws/2/release", fixture("musicbrainz/search_text_dark_side_vinyl.json"))
+        val page = provider.searchByText("dark side floyd", after = PageToken(CatalogSourceId.MUSICBRAINZ, 2))
+        assertEquals("25", requests.single().url.queryParameter("offset"))
+        // 37 resultados: la segunda página de 25 es la última.
+        assertEquals(null, page.next)
+    }
+
+    @Test
+    fun `work editions browse the release group and keep only vinyl`() = runTest {
+        route("/ws/2/release", fixture("musicbrainz/release_group_f5093c06.json"))
+
+        val page = provider.getWorkEditions("f5093c06-23e3-404f-aeaa-40f72885ee3a")
+
+        assertEquals(25, page.items.size)
+        assertTrue(page.items.all { r -> r.formats.any { it.name.contains("Vinyl") } })
+        assertEquals(null, page.totalItems)
+        assertEquals(PageToken(CatalogSourceId.MUSICBRAINZ, 2), page.next)
+        val url = requests.single().url
+        assertEquals("f5093c06-23e3-404f-aeaa-40f72885ee3a", url.queryParameter("release-group"))
+        assertEquals("labels+media", url.queryParameter("inc"))
     }
 
     @Test

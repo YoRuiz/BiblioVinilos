@@ -2,6 +2,8 @@ package com.bibliovinilo.data.catalog.discogs
 
 import com.bibliovinilo.di.CatalogModule
 import com.bibliovinilo.domain.catalog.CatalogException
+import com.bibliovinilo.domain.catalog.CatalogPage
+import com.bibliovinilo.domain.catalog.PageToken
 import com.bibliovinilo.domain.catalog.CatalogSourceId
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -126,8 +128,60 @@ class DiscogsCatalogProviderTest {
     }
 
     @Test
+    fun `text search is paged`() = runTest {
+        respond("search_text_pink_floyd_dark_side.json")
+
+        val first = provider.searchByText("pink floyd dark side")
+        assertEquals(50, first.items.size)
+        assertEquals(1017, first.totalItems)
+        assertEquals(PageToken(CatalogSourceId.DISCOGS, 2), first.next)
+        assertEquals("1", server.takeRequest().url.queryParameter("page"))
+
+        respond("search_text_pink_floyd_dark_side.json")
+        provider.searchByText("pink floyd dark side", after = first.next)
+        assertEquals("2", server.takeRequest().url.queryParameter("page"))
+    }
+
+    // RF-03 · De la obra a sus ediciones
+    @Test
+    fun `work editions come from the master versions, vinyl only`() = runTest {
+        respond("master_10362_versions_p1.json")
+
+        val page = provider.getWorkEditions("10362")
+
+        assertEquals(100, page.items.size)
+        assertEquals(675, page.totalItems)
+        assertEquals(PageToken(CatalogSourceId.DISCOGS, 2), page.next)
+        val first = page.items.first()
+        assertEquals("367104", first.externalId)
+        assertEquals("10362", first.masterId)
+        assertEquals("The Dark Side Of The Moon", first.title)
+        assertEquals(1973, first.year)
+        assertEquals("US", first.country)
+        assertEquals("Harvest", first.label)
+        assertEquals("SMAS-11163", first.catalogNumber)
+        assertEquals(listOf("LP", "Album"), first.formats.single().descriptions)
+        val url = server.takeRequest().url
+        assertEquals("/masters/10362/versions", url.encodedPath)
+        assertEquals("Vinyl", url.queryParameter("format"))
+    }
+
+    @Test
+    fun `last page of work editions has no next and unknown years are null`() = runTest {
+        respond("master_10362_versions_p7.json")
+
+        val page = provider.getWorkEditions("10362", after = PageToken(CatalogSourceId.DISCOGS, 7))
+
+        assertNull(page.next)
+        assertTrue(page.items.any { it.year == null })
+        // "LP, Picture Disc, Unofficial Release": la descripción llega a las particularidades.
+        assertTrue(page.items.any { "Picture Disc" in it.formats.single().descriptions })
+        assertEquals("7", server.takeRequest().url.queryParameter("page"))
+    }
+
+    @Test
     fun `blank text search does not call Discogs`() = runTest {
-        assertEquals(emptyList<Any>(), provider.searchByText("   ", catno = " "))
+        assertEquals(CatalogPage.EMPTY, provider.searchByText("   ", catno = " "))
         assertEquals(0, server.requestCount)
     }
 

@@ -3,9 +3,11 @@ package com.bibliovinilo.data.catalog
 import com.bibliovinilo.data.catalog.discogs.DiscogsCatalogProvider
 import com.bibliovinilo.data.catalog.musicbrainz.MusicBrainzCatalogProvider
 import com.bibliovinilo.domain.catalog.CatalogException
+import com.bibliovinilo.domain.catalog.CatalogPage
+import com.bibliovinilo.domain.catalog.CatalogSourceId
+import com.bibliovinilo.domain.catalog.PageToken
 import com.bibliovinilo.domain.catalog.CatalogProvider
 import com.bibliovinilo.domain.catalog.ReleaseDetail
-import com.bibliovinilo.domain.catalog.ReleaseSummary
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,14 +29,31 @@ class FallbackCatalogProvider internal constructor(
     constructor(discogs: DiscogsCatalogProvider, musicBrainz: MusicBrainzCatalogProvider) :
         this(discogs, musicBrainz, MusicBrainzCatalogProvider::isMusicBrainzId)
 
-    override suspend fun searchByBarcode(code: String) = withFallback { searchByBarcode(code) }
+    override suspend fun searchByBarcode(code: String) =
+        withFallback(isEmpty = { it.isEmpty() }) { searchByBarcode(code) }
 
-    override suspend fun searchByText(query: String, catno: String?) = withFallback { searchByText(query, catno) }
+    /** Primera página con respaldo; las siguientes, a la fuente que respondió la primera. */
+    override suspend fun searchByText(query: String, catno: String?, after: PageToken?): CatalogPage =
+        if (after != null) {
+            sourceOf(after).searchByText(query, catno, after)
+        } else {
+            withFallback(isEmpty = { it.items.isEmpty() }, empty = CatalogPage.EMPTY) { searchByText(query, catno) }
+        }
+
+    /** La obra pertenece a un catálogo concreto: se le pregunta a él (por el formato de su id). */
+    override suspend fun getWorkEditions(workId: String, after: PageToken?): CatalogPage =
+        (if (isBackupId(workId)) backup else primary).getWorkEditions(workId, after)
 
     override suspend fun getRelease(externalId: String): ReleaseDetail =
         (if (isBackupId(externalId)) backup else primary).getRelease(externalId)
 
-    private suspend fun withFallback(search: suspend CatalogProvider.() -> List<ReleaseSummary>): List<ReleaseSummary> {
+    private fun sourceOf(token: PageToken) = if (token.source == CatalogSourceId.MUSICBRAINZ) backup else primary
+
+    private suspend fun <T> withFallback(
+        isEmpty: (T) -> Boolean,
+        empty: T? = null,
+        search: suspend CatalogProvider.() -> T,
+    ): T {
         val primaryResults = try {
             primary.search()
         } catch (primaryError: CatalogException) {
@@ -44,11 +63,11 @@ class FallbackCatalogProvider internal constructor(
                 throw primaryError
             }
         }
-        if (primaryResults.isNotEmpty()) return primaryResults
+        if (!isEmpty(primaryResults)) return primaryResults
         return try {
             backup.search()
         } catch (_: CatalogException) {
-            emptyList()
+            empty ?: primaryResults
         }
     }
 }

@@ -2,6 +2,9 @@ package com.bibliovinilo.data.catalog.discogs
 
 import com.bibliovinilo.data.catalog.catalogCall
 import com.bibliovinilo.domain.catalog.Barcodes
+import com.bibliovinilo.domain.catalog.CatalogPage
+import com.bibliovinilo.domain.catalog.CatalogSourceId
+import com.bibliovinilo.domain.catalog.PageToken
 import com.bibliovinilo.domain.catalog.CatalogProvider
 import com.bibliovinilo.domain.catalog.ReleaseDetail
 import com.bibliovinilo.domain.catalog.ReleaseSummary
@@ -23,12 +26,24 @@ class DiscogsCatalogProvider @Inject constructor(
     }
 
     /** Texto libre (artista, título) y, opcionalmente, número de catálogo (RF-03). */
-    override suspend fun searchByText(query: String, catno: String?): List<ReleaseSummary> {
+    override suspend fun searchByText(query: String, catno: String?, after: PageToken?): CatalogPage {
         val text = query.trim().ifBlank { null }
         val catalogNumber = catno?.trim()?.ifBlank { null }
-        if (text == null && catalogNumber == null) return emptyList()
-        return call { api.search(query = text, catno = catalogNumber) }.results.map(DiscogsMapper::toSummary)
+        if (text == null && catalogNumber == null) return CatalogPage.EMPTY
+        val page = after?.page ?: 1
+        val response = call { api.search(query = text, catno = catalogNumber, page = page) }
+        return CatalogPage(response.results.map(DiscogsMapper::toSummary), response.pagination?.items, nextOf(response.pagination, page))
     }
+
+    override suspend fun getWorkEditions(workId: String, after: PageToken?): CatalogPage {
+        val page = after?.page ?: 1
+        val response = call { api.getMasterVersions(workId, page = page) }
+        val items = response.versions.map { DiscogsMapper.toSummary(it, workId) }
+        return CatalogPage(items, response.pagination?.items, nextOf(response.pagination, page))
+    }
+
+    private fun nextOf(pagination: DiscogsPagination?, page: Int): PageToken? =
+        pagination?.takeIf { page < it.pages }?.let { PageToken(CatalogSourceId.DISCOGS, page + 1) }
 
     override suspend fun getRelease(externalId: String): ReleaseDetail {
         val raw = call { api.getRelease(externalId).use { it.string() } }

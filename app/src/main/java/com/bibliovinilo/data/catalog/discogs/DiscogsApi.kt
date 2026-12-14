@@ -19,7 +19,17 @@ interface DiscogsApi {
         @Query("type") type: String = "release",
         @Query("format") format: String = "Vinyl",
         @Query("per_page") perPage: Int = 50,
+        @Query("page") page: Int = 1,
     ): DiscogsSearchResponse
+
+    /** Ediciones de una obra, de la más antigua a la más reciente (RF-03). */
+    @GET("masters/{id}/versions")
+    suspend fun getMasterVersions(
+        @Path("id") masterId: String,
+        @Query("format") format: String = "Vinyl",
+        @Query("per_page") perPage: Int = 100,
+        @Query("page") page: Int = 1,
+    ): DiscogsVersionsResponse
 
     /** Cuerpo en bruto: se guarda tal cual en `raw_json` (P-04). */
     @GET("releases/{id}")

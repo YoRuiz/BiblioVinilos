@@ -12,9 +12,20 @@ interface MusicBrainzApi {
     @GET("release")
     suspend fun searchReleases(
         @Query("query") query: String,
-        @Query("limit") limit: Int = 25,
+        @Query("limit") limit: Int = SEARCH_PAGE_SIZE,
+        @Query("offset") offset: Int = 0,
         @Query("fmt") format: String = "json",
     ): MbSearchResponse
+
+    /** Todas las ediciones de un release group (obra), en páginas de [BROWSE_PAGE_SIZE] (RF-03). */
+    @GET("release")
+    suspend fun browseReleases(
+        @Query("release-group") releaseGroup: String,
+        @Query("inc") include: String = "labels+media",
+        @Query("limit") limit: Int = BROWSE_PAGE_SIZE,
+        @Query("offset") offset: Int = 0,
+        @Query("fmt") format: String = "json",
+    ): MbBrowseResponse
 
     /** Cuerpo en bruto: se guarda tal cual en `raw_json` (P-04). */
     @GET("release/{mbid}")
@@ -26,6 +37,8 @@ interface MusicBrainzApi {
 
     companion object {
         const val BASE_URL = "https://musicbrainz.org/ws/2/"
+        const val SEARCH_PAGE_SIZE = 25
+        const val BROWSE_PAGE_SIZE = 100
     }
 }
 

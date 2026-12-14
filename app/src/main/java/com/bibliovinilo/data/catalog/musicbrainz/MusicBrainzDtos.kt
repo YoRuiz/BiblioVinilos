@@ -12,6 +12,13 @@ data class MbSearchResponse(
 )
 
 @Serializable
+data class MbBrowseResponse(
+    @SerialName("release-count") val releaseCount: Int = 0,
+    @SerialName("release-offset") val releaseOffset: Int = 0,
+    val releases: List<MbRelease> = emptyList(),
+)
+
+@Serializable
 data class MbRelease(
     val id: String,
     val title: String = "",

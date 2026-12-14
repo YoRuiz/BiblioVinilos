@@ -9,6 +9,8 @@ import com.bibliovinilo.domain.catalog.parseVinylColor
 /** Una edición candidata tal como se muestra en el selector (RF-02). */
 data class EditionCandidate(
     val externalId: String,
+    /** Obra a la que pertenece, para ver sus otras ediciones (RF-03); `null` si el catálogo no la indica. */
+    val workId: String?,
     val artist: String,
     val title: String,
     /** "UK · 2016 · Pink Floyd Records · PFRLP8". */
@@ -26,6 +28,7 @@ fun ReleaseSummary.toCandidate(): EditionCandidate {
     val color = parseVinylColor(formats)
     return EditionCandidate(
         externalId = externalId,
+        workId = masterId,
         artist = artist,
         title = title,
         details = listOfNotNull(country, year?.toString(), label, catalogNumber).joinToString(" · "),

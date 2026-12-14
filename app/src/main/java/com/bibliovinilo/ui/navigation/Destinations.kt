@@ -23,6 +23,10 @@ data class SearchRoute(val query: String? = null)
 @Serializable
 data class BarcodeResultsRoute(val barcode: String)
 
+/** Ediciones en vinilo de una obra; título y artista llegan desde el resultado (RF-03). */
+@Serializable
+data class WorkEditionsRoute(val workId: String, val title: String, val artist: String)
+
 /** Ficha de una edición del catálogo (RF-04). */
 @Serializable
 data class ReleaseDetailRoute(val externalId: String)

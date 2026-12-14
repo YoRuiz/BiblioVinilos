@@ -19,18 +19,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.bibliovinilo.R
 import com.bibliovinilo.ui.components.EmptyState
 import com.bibliovinilo.ui.release.ReleaseDetailScreen
 import com.bibliovinilo.ui.scanner.ScannerScreen
 import com.bibliovinilo.ui.search.BarcodeResultsScreen
 import com.bibliovinilo.ui.search.SearchScreen
+import com.bibliovinilo.ui.search.WorkEditionsScreen
 import com.bibliovinilo.ui.theme.BiblioPalette
 
 
 /** Pantallas del flujo de búsqueda que mantienen marcada la pestaña Buscar. */
-private val SEARCH_FLOW = listOf(BarcodeResultsRoute::class, ReleaseDetailRoute::class)
+private val SEARCH_FLOW = listOf(BarcodeResultsRoute::class, WorkEditionsRoute::class, ReleaseDetailRoute::class)
 
 @Composable
 fun BiblioViniloNavHost() {
@@ -87,10 +87,19 @@ fun BiblioViniloNavHost() {
             composable<WishlistRoute> {
                 EmptyState(stringResource(R.string.wishlist_empty), labelColor = BiblioPalette.Bubblegum)
             }
-            composable<SearchRoute> { entry ->
+            composable<SearchRoute> {
                 SearchScreen(
-                    initialQuery = entry.toRoute<SearchRoute>().query,
                     onScan = { navController.navigate(ScannerRoute) },
+                    onOpenRelease = { navController.navigate(ReleaseDetailRoute(it)) },
+                    onOpenWork = { candidate ->
+                        candidate.workId?.let { navController.navigate(WorkEditionsRoute(it, candidate.title, candidate.artist)) }
+                    },
+                )
+            }
+            composable<WorkEditionsRoute> {
+                WorkEditionsScreen(
+                    onOpenRelease = { navController.navigate(ReleaseDetailRoute(it)) },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable<ScannerRoute> {

@@ -36,6 +36,29 @@ object DiscogsMapper {
         )
     }
 
+    /** Edición de una obra; el artista lo pone la pantalla de la obra, que ya lo conoce. */
+    fun toSummary(version: DiscogsVersion, masterId: String): ReleaseSummary = ReleaseSummary(
+        source = CatalogSourceId.DISCOGS,
+        externalId = version.id.toString(),
+        masterId = masterId,
+        artist = "",
+        title = version.title.trim(),
+        year = version.released?.trim()?.take(4)?.toIntOrNull()?.takeIf { it > 0 },
+        country = version.country?.ifBlank { null },
+        label = version.label?.ifBlank { null },
+        catalogNumber = version.catno?.ifBlank { null },
+        formats = listOf(
+            ReleaseFormat(
+                name = version.majorFormats.firstOrNull() ?: "Vinyl",
+                quantity = null,
+                text = null,
+                descriptions = version.format.orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() },
+            ),
+        ),
+        thumbUrl = version.thumb?.ifBlank { null },
+        coverUrl = null,
+    )
+
     fun toDetail(release: DiscogsRelease, rawJson: String): ReleaseDetail = ReleaseDetail(
         source = CatalogSourceId.DISCOGS,
         externalId = release.id.toString(),

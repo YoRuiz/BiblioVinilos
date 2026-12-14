@@ -13,6 +13,27 @@ data class DiscogsSearchResponse(
 )
 
 @Serializable
+data class DiscogsVersionsResponse(
+    val pagination: DiscogsPagination? = null,
+    val versions: List<DiscogsVersion> = emptyList(),
+)
+
+/** Edición dentro de una obra: sin artista y con el formato en una sola cadena ("LP, Album, Reissue"). */
+@Serializable
+data class DiscogsVersion(
+    val id: Long,
+    val title: String = "",
+    val label: String? = null,
+    val country: String? = null,
+    val format: String? = null,
+    @SerialName("major_formats") val majorFormats: List<String> = emptyList(),
+    val catno: String? = null,
+    /** Año como texto; "0" si se desconoce. */
+    val released: String? = null,
+    val thumb: String? = null,
+)
+
+@Serializable
 data class DiscogsPagination(val page: Int = 1, val pages: Int = 1, val items: Int = 0)
 
 @Serializable

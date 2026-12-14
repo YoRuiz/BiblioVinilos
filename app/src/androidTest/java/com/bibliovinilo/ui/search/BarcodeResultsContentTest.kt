@@ -22,6 +22,7 @@ class BarcodeResultsContentTest {
 
     private fun candidate(id: String, details: String, highlights: List<String>, hex: String? = null) = EditionCandidate(
         externalId = id,
+        workId = "10362",
         artist = "Pink Floyd",
         title = "The Dark Side Of The Moon",
         details = details,

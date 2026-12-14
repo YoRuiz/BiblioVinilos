@@ -8,9 +8,29 @@
 
     <string name="library_empty">Tu estantería está esperando su primer disco</string>
     <string name="wishlist_empty">Aquí irán los discos que te gustaría tener</string>
-    <string name="search_placeholder">Escanea el código de barras de un disco para encontrar su edición</string>
+    <string name="search_placeholder">Busca por artista o título, por número de catálogo o escanea el código de barras</string>
     <string name="search_scan">Escanear código de barras</string>
-    <string name="search_field">Artista, título o código</string>
+    <string name="search_field">Artista o título</string>
+    <string name="search_catno">N.º de catálogo (opcional)</string>
+    <string name="search_submit">Buscar</string>
+    <string name="search_scan_short">Escanear</string>
+    <string name="search_results">Resultados en vinilo</string>
+    <plurals name="search_count">
+        <item quantity="one">%1$s resultado en vinilo</item>
+        <item quantity="many">%1$s resultados en vinilo</item>
+        <item quantity="other">%1$s resultados en vinilo</item>
+    </plurals>
+    <string name="search_empty">No hay vinilos que coincidan. Prueba con menos palabras o solo con el artista.</string>
+    <string name="search_load_more">Cargar más</string>
+    <string name="search_other_editions">Otras ediciones de esta obra</string>
+
+    <string name="work_editions">Ediciones en vinilo</string>
+    <plurals name="work_count">
+        <item quantity="one">%1$s edición en vinilo</item>
+        <item quantity="many">%1$s ediciones en vinilo</item>
+        <item quantity="other">%1$s ediciones en vinilo</item>
+    </plurals>
+    <string name="work_empty">Esta obra no tiene ediciones en vinilo en el catálogo.</string>
 
     <string name="action_back">Volver</string>
     <string name="action_retry">Reintentar</string>

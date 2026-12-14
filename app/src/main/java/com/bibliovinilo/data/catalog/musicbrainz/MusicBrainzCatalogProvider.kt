@@ -3,6 +3,9 @@ package com.bibliovinilo.data.catalog.musicbrainz
 import com.bibliovinilo.data.catalog.catalogCall
 import com.bibliovinilo.domain.catalog.Barcodes
 import com.bibliovinilo.domain.catalog.CatalogException
+import com.bibliovinilo.domain.catalog.CatalogPage
+import com.bibliovinilo.domain.catalog.CatalogSourceId
+import com.bibliovinilo.domain.catalog.PageToken
 import com.bibliovinilo.domain.catalog.CatalogProvider
 import com.bibliovinilo.domain.catalog.ReleaseDetail
 import com.bibliovinilo.domain.catalog.ReleaseSummary
@@ -28,10 +31,27 @@ class MusicBrainzCatalogProvider @Inject constructor(
             .map(MusicBrainzMapper::toSummary)
     }
 
-    override suspend fun searchByText(query: String, catno: String?): List<ReleaseSummary> {
-        if (query.isBlank() && catno.isNullOrBlank()) return emptyList()
-        return catalogCall { api.searchReleases(MusicBrainzQueries.text(query, catno)) }
-            .releases.map(MusicBrainzMapper::toSummary)
+    override suspend fun searchByText(query: String, catno: String?, after: PageToken?): CatalogPage {
+        if (query.isBlank() && catno.isNullOrBlank()) return CatalogPage.EMPTY
+        val page = after?.page ?: 1
+        val size = MusicBrainzApi.SEARCH_PAGE_SIZE
+        val response = catalogCall { api.searchReleases(MusicBrainzQueries.text(query, catno), offset = (page - 1) * size) }
+        val next = PageToken(CatalogSourceId.MUSICBRAINZ, page + 1).takeIf { page * size < response.count }
+        return CatalogPage(response.releases.map(MusicBrainzMapper::toSummary), response.count, next)
+    }
+
+    /**
+     * Ediciones de un release group. MusicBrainz no filtra por formato al explorar: se piden
+     * todas y se quedan las de vinilo, así que una página puede traer menos de [MusicBrainzApi.BROWSE_PAGE_SIZE].
+     * El total es el de ediciones en cualquier formato y por eso no se informa.
+     */
+    override suspend fun getWorkEditions(workId: String, after: PageToken?): CatalogPage {
+        val page = after?.page ?: 1
+        val size = MusicBrainzApi.BROWSE_PAGE_SIZE
+        val response = catalogCall { api.browseReleases(workId, offset = (page - 1) * size) }
+        val vinyl = response.releases.filter { release -> release.media.any { it.format.orEmpty().contains("Vinyl", ignoreCase = true) } }
+        val next = PageToken(CatalogSourceId.MUSICBRAINZ, page + 1).takeIf { page * size < response.releaseCount }
+        return CatalogPage(vinyl.map(MusicBrainzMapper::toSummary), null, next)
     }
 
     override suspend fun getRelease(externalId: String): ReleaseDetail {

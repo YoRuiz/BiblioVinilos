@@ -2,6 +2,8 @@ package com.bibliovinilo.ui.search
 
 import androidx.lifecycle.SavedStateHandle
 import com.bibliovinilo.domain.catalog.CatalogException
+import com.bibliovinilo.domain.catalog.CatalogPage
+import com.bibliovinilo.domain.catalog.PageToken
 import com.bibliovinilo.domain.catalog.CatalogProvider
 import com.bibliovinilo.domain.catalog.CatalogSourceId
 import com.bibliovinilo.domain.catalog.ReleaseDetail
@@ -28,7 +30,8 @@ class BarcodeResultsViewModelTest {
             error?.let { throw it }
             return results
         }
-        override suspend fun searchByText(query: String, catno: String?) = emptyList<ReleaseSummary>()
+        override suspend fun searchByText(query: String, catno: String?, after: PageToken?) = CatalogPage.EMPTY
+        override suspend fun getWorkEditions(workId: String, after: PageToken?) = CatalogPage.EMPTY
         override suspend fun getRelease(externalId: String): ReleaseDetail = throw CatalogException.NotFound()
     }
 

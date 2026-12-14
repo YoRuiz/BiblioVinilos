@@ -50,7 +50,7 @@ class MusicBrainzLiveTest {
 
     @Test
     fun realTextSearchOnlyReturnsVinyl() = runBlocking {
-        val results = provider.searchByText("dark side floyd")
+        val results = provider.searchByText("dark side floyd").items
         assertTrue(results.size >= 10)
         assertTrue(results.all { r -> r.formats.all { it.name.contains("Vinyl") } })
     }

@@ -9,9 +9,34 @@ package com.bibliovinilo.domain.catalog
  */
 interface CatalogProvider {
     suspend fun searchByBarcode(code: String): List<ReleaseSummary>
-    suspend fun searchByText(query: String, catno: String? = null): List<ReleaseSummary>
+
+    /**
+     * Texto libre (artista, título) y/o número de catálogo, solo vinilo (RF-03).
+     * [after] es el testigo de la página anterior (`null` para la primera).
+     */
+    suspend fun searchByText(query: String, catno: String? = null, after: PageToken? = null): CatalogPage
+
+    /** Ediciones en vinilo de una obra (master de Discogs, release group de MusicBrainz) (RF-03). */
+    suspend fun getWorkEditions(workId: String, after: PageToken? = null): CatalogPage
+
     suspend fun getRelease(externalId: String): ReleaseDetail
 }
+
+/**
+ * Una página de resultados. [next] permite pedir la siguiente; incluye la fuente que respondió
+ * para que el respaldo no mezcle catálogos entre páginas.
+ */
+data class CatalogPage(
+    val items: List<ReleaseSummary>,
+    val totalItems: Int?,
+    val next: PageToken?,
+) {
+    companion object {
+        val EMPTY = CatalogPage(emptyList(), 0, null)
+    }
+}
+
+data class PageToken(val source: CatalogSourceId, val page: Int)
 
 sealed class CatalogException(message: String, cause: Throwable? = null) : Exception(message, cause) {
     /** Sin conexión o tiempo de espera agotado. */
