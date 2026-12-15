@@ -45,6 +45,25 @@ class VinylDrawingTest {
         assertTrue("alpha=$alpha", alpha in 100..180)
     }
 
+    // RF-10: picture disc, la imagen como textura del disco (T-62)
+    @Test
+    fun aPictureDiscShowsTheImageAcrossTheDisc() {
+        val picture = VinylColor("picture", "#1F1C19", VinylFinish.PICTURE)
+        val green = ImageBitmap(8, 8).also { it.asAndroidBitmap().eraseColor(0xFF33AA55.toInt()) }
+        val face = renderVinylFace(picture, seed = 1, picture = green, label = null, sizePx = size)
+        // Entre la etiqueta y el borde, donde un vinilo normal tendría su color.
+        val rgb = face.rgbAt(size / 2, size / 8)
+        assertTrue("rgb=%06X".format(rgb), near(rgb, 0x33AA55))
+        assertEquals("Sigue siendo un disco redondo", 0, face.alphaAt(2, 2))
+    }
+
+    /** Los surcos se pintan encima con poca opacidad: el color se parece, no es idéntico. */
+    private fun near(rgb: Int, expected: Int): Boolean = (0..2).all { shift ->
+        val a = (rgb shr (shift * 8)) and 0xFF
+        val b = (expected shr (shift * 8)) and 0xFF
+        kotlin.math.abs(a - b) <= 40
+    }
+
     @Test
     fun theLabelUsesTheGivenImage() {
         val blue = ImageBitmap(8, 8).also { it.asAndroidBitmap().eraseColor(0xFF2255AA.toInt()) }

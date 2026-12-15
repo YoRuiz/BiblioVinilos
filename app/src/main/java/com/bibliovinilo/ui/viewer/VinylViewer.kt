@@ -1,10 +1,15 @@
 package com.bibliovinilo.ui.viewer
 
 import android.graphics.Bitmap
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -35,9 +40,11 @@ import io.github.sceneview.rememberEnvironmentLoader
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.texture.ImageTexture
 import io.github.sceneview.texture.setBitmap
+import kotlinx.coroutines.delay
 
 /**
- * Visor 3D del disco (RF-10, T-61): funda con la portada y el vinilo asomando, con su color.
+ * Visor 3D del disco (RF-10, T-61, T-62): funda con la portada y el vinilo, con su color o, en un
+ * picture disc, con la portada como imagen del disco. Al abrirse, el vinilo sale de la funda y gira.
  * [label] es la imagen de la etiqueta central (la de la etiqueta, la portada o la genérica).
  * Arrastrar gira la cámara y pellizcar hace zoom (gestos por defecto de SceneView).
  *
@@ -94,7 +101,9 @@ fun VinylViewer(
     }
     DisposableEffect(edgeMaterial) { onDispose { materialLoader.destroyMaterialInstance(edgeMaterial) } }
 
-    var disc: Node? = null
+    val pullOut = rememberPullOut(key = vinyl to seed)
+    // Recordado: el visor se recompone al empezar y acabar la salida, y el nodo solo se entrega al crearse.
+    val motion = remember { DiscMotion() }
     SceneView(
         // Fondo transparente: se ve la pared de la app detrás de la escena (§5).
         modifier = modifier.background(MaterialTheme.colorScheme.background),
@@ -114,10 +123,9 @@ fun VinylViewer(
             targetPosition = Float3(TARGET_X, 0f, 0f),
         ),
         onFrame = onFrame,
-        onAnimationFrame = if (spin) {
-            { nanos -> disc?.rotation = Float3(0f, 0f, -spinAngle(nanos)) }
-        } else {
-            null
+        // Sin callback cuando no hay nada que mover: la escena deja de pedir fotogramas.
+        onAnimationFrame = if (!spin && !pullOut.isRunning) null else { nanos ->
+            motion.onFrame(nanos, pullOut.value, spin)
         },
     ) {
         // Funda: caja fina con la portada delante.
@@ -127,10 +135,10 @@ fun VinylViewer(
             materialInstance = coverMaterial,
             position = Float3(0f, 0f, SLEEVE_DEPTH / 2 + 0.0005f),
         )
-        // Vinilo: asoma por la derecha, detrás de la funda, dejando ver la etiqueta.
+        // Vinilo: empieza dentro de la funda (entre sus dos caras) y sale por la derecha.
         Node(
-            position = Float3(DISC_X, 0f, -SLEEVE_DEPTH / 2 - DISC_THICKNESS),
-            apply = { disc = this },
+            position = Float3(0f, 0f, 0f),
+            apply = { motion.node = this },
         ) {
             CylinderNode(
                 radius = DISC_RADIUS,
@@ -189,8 +197,45 @@ private class ViewerTextures(private val engine: Engine) {
     private fun blank(): Texture = ImageTexture.Builder().bitmap(plainTexture(Color.Transparent)).build(engine)
 }
 
-/** Giro de 33⅓ rpm a partir del reloj de fotogramas. */
-private fun spinAngle(nanos: Long): Float = (nanos / 1_000_000_000.0 * SPIN_DEGREES_PER_SECOND % 360).toFloat()
+/** Posición y giro del vinilo, fotograma a fotograma. */
+private class DiscMotion {
+    var node: Node? = null
+    private var degrees = 0f
+    private var lastFrame = 0L
+
+    fun onFrame(nanos: Long, progress: Float, spin: Boolean) {
+        val disc = node ?: return
+        disc.position = Float3(DISC_X * progress, 0f, 0f)
+        // Gira solo cuando ya está fuera, como en un tocadiscos (33⅓ rpm).
+        if (spin && progress >= SPIN_FROM && lastFrame != 0L) {
+            degrees = (degrees + (nanos - lastFrame) / NANOS_PER_SECOND * SPIN_DEGREES_PER_SECOND) % 360f
+            disc.rotation = Float3(0f, 0f, -degrees)
+        }
+        lastFrame = nanos
+    }
+}
+
+/**
+ * Cuánto ha salido el vinilo de la funda: de 0 (dentro) a 1 (fuera), con un rebote ligero (§5).
+ * Vuelve a empezar al cambiar [key]. Si el sistema tiene las animaciones quitadas, Compose
+ * termina la animación al instante y el disco aparece ya fuera.
+ */
+@Composable
+internal fun rememberPullOut(key: Any?): Animatable<Float, AnimationVector1D> {
+    val progress = remember(key) { Animatable(0f) }
+    LaunchedEffect(progress) {
+        delay(PULL_OUT_DELAY_MS)
+        progress.animateTo(1f, spring(dampingRatio = PULL_OUT_DAMPING, stiffness = Spring.StiffnessVeryLow))
+    }
+    return progress
+}
+
+private const val PULL_OUT_DELAY_MS = 350L
+private const val PULL_OUT_DAMPING = 0.6f
+
+/** El disco empieza a girar cuando ya casi ha salido. */
+private const val SPIN_FROM = 0.95f
+private const val NANOS_PER_SECOND = 1_000_000_000f
 
 /** La portada como cuadrado de [TEXTURE_PX] (recorte centrado), el tamaño fijo de la textura. */
 private fun squareTexture(cover: Bitmap): Bitmap {
@@ -205,18 +250,18 @@ private fun plainTexture(color: Color): Bitmap =
 private const val TEXTURE_PX = VINYL_TEXTURE_PX
 
 /** Distancia de la cámara: la funda y el vinilo ocupan casi todo el ancho en vertical. */
-private const val ORBIT_RADIUS = 1.35f
+private const val ORBIT_RADIUS = 1.5f
 
 /** El centro del conjunto funda + vinilo, para que la cámara gire a su alrededor. */
-private const val TARGET_X = 0.1f
+private const val TARGET_X = 0.12f
 private const val SLEEVE = 0.315f
 private const val SLEEVE_DEPTH = 0.004f
 private const val FACE_ROUGHNESS = 0.6f
 private const val FACE_REFLECTANCE = 0.15f
 private const val DISC_RADIUS = 0.15f
 
-/** El vinilo sale lo justo para que se vea la etiqueta entera (radio 0,34 del disco). */
-private const val DISC_X = 0.2f
+/** Hasta dónde sale el vinilo: lo justo para que se vea la etiqueta entera (radio 0,34 del disco). */
+private const val DISC_X = 0.24f
 private const val DISC_THICKNESS = 0.0015f
 private const val DISC_SIDES = 96
-private const val SPIN_DEGREES_PER_SECOND = 200.0 // 33⅓ rpm
+private const val SPIN_DEGREES_PER_SECOND = 200f // 33⅓ rpm
