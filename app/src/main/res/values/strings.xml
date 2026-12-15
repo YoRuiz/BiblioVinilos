@@ -5,6 +5,25 @@
     <string name="nav_library">Biblioteca</string>
     <string name="nav_wishlist">Wishlist</string>
     <string name="nav_search">Buscar</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="settings_lists">Biblioteca y Wishlist</string>
+    <string name="settings_lists_hint">Cómo se abren tus listas. Lo que cambies dentro de una lista vale solo hasta que cierres la app.</string>
+    <string name="settings_default_sort">Orden por defecto</string>
+    <string name="settings_default_view">Vista por defecto</string>
+    <string name="settings_view_shelf">Estantería</string>
+    <string name="settings_view_list">Lista</string>
+    <string name="settings_token">Token de Discogs</string>
+    <string name="settings_token_valid">Tienes un token guardado y Discogs lo acepta. Se guarda cifrado solo en este móvil.</string>
+    <string name="settings_token_rejected">Discogs ha rechazado tu token: pon uno nuevo para volver a buscar.</string>
+    <string name="settings_token_missing">No hay ningún token guardado.</string>
+    <string name="settings_token_change">Cambiar token</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_sources">Los datos de las ediciones vienen de Discogs y, como respaldo, de MusicBrainz y Cover Art Archive.</string>
+    <string name="settings_discogs_disclaimer" translatable="false">This application uses Discogs’ API but is not affiliated with, sponsored or endorsed by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.</string>
+    <string name="settings_discogs_disclaimer_es">Esta aplicación usa la API de Discogs, pero no está afiliada a Discogs ni patrocinada o respaldada por ella. «Discogs» es una marca de Zink Media, LLC.</string>
+    <string name="settings_musicbrainz">Datos de MusicBrainz bajo licencia CC0. Portadas de Cover Art Archive, propiedad de sus autores.</string>
+    <string name="settings_font">Fuente DM Sans, bajo la SIL Open Font License 1.1.</string>
 
     <string name="library_empty">Tu estantería está esperando su primer disco</string>
     <string name="wishlist_empty">Aquí irán los discos que te gustaría tener</string>

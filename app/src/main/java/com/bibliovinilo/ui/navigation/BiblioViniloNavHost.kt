@@ -30,6 +30,7 @@ import com.bibliovinilo.ui.collection.WishlistScreen
 import com.bibliovinilo.domain.TokenStatus
 import com.bibliovinilo.ui.search.SearchScreen
 import com.bibliovinilo.ui.welcome.TokenRejectedBanner
+import com.bibliovinilo.ui.settings.SettingsScreen
 import com.bibliovinilo.ui.welcome.TokenScreen
 import com.bibliovinilo.ui.viewer.VinylViewerScreen
 import androidx.compose.foundation.layout.Column
@@ -122,6 +123,9 @@ fun BiblioViniloNavHost(appViewModel: AppViewModel = hiltViewModel()) {
             }
             composable<WishlistRoute> {
                 WishlistScreen(onOpenRelease = { navController.navigate(ReleaseDetailRoute(it)) })
+            }
+            composable<SettingsRoute> {
+                SettingsScreen(onChangeToken = { navController.navigate(TokenRoute) })
             }
             composable<SearchRoute> {
                 Column {

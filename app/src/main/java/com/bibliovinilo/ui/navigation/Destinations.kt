@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.bibliovinilo.R
 import kotlinx.serialization.Serializable
@@ -14,6 +15,10 @@ data object LibraryRoute
 
 @Serializable
 data object WishlistRoute
+
+/** Ajustes: orden y vista por defecto, token y Acerca de (RF-13). */
+@Serializable
+data object SettingsRoute
 
 /** Pestaña Buscar; [query] llega prellenada cuando el código no dio resultados (RF-02). */
 @Serializable
@@ -35,7 +40,7 @@ data class ReleaseDetailRoute(val externalId: String)
 @Serializable
 data object WelcomeRoute
 
-/** Cambiar el token cuando Discogs lo rechaza (RF-14). Sin barra inferior. */
+/** Cambiar el token, cuando Discogs lo rechaza o desde Ajustes (RF-13, RF-14). Sin barra inferior. */
 @Serializable
 data object TokenRoute
 
@@ -61,4 +66,5 @@ enum class TopLevelDestination(
     LIBRARY(LibraryRoute, R.string.nav_library, Icons.Rounded.LibraryMusic, opensAtRoot = true),
     WISHLIST(WishlistRoute, R.string.nav_wishlist, Icons.Rounded.Favorite, opensAtRoot = true),
     SEARCH(SearchRoute(), R.string.nav_search, Icons.Rounded.Search, opensAtRoot = false),
+    SETTINGS(SettingsRoute, R.string.nav_settings, Icons.Rounded.Settings, opensAtRoot = true),
 }

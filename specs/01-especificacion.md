@@ -2,7 +2,7 @@
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
 > Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
-> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo; RF-07: la barra inferior vuelve a la lista; RF-08: borrar desde la ficha; RF-10: varios discos en el visor.
+> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo; RF-07: la barra inferior vuelve a la lista; RF-08: borrar desde la ficha; RF-10: varios discos en el visor; RF-13: Ajustes concretado.
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
 
@@ -226,9 +226,32 @@ Definición (cuando se retome):
 - Importar desde ese archivo (fusionando o reemplazando, a elección).
 
 ### RF-13 · Ajustes
-- Ordenación y vista por defecto.
-- Cambiar el token de Discogs (RF-14).
-- Acerca de: versión, fuentes de datos y atribuciones requeridas.
+Cuarta pestaña de la barra inferior, **Ajustes**:
+
+- **Ordenación por defecto** (Artista, Año ↑, Año ↓ o Título) y **vista por defecto** (Estantería o Lista) de la Biblioteca y la Wishlist. Se guardan en el móvil. Cambiar el orden o la vista desde una lista vale para esa lista mientras la app sigue abierta y no cambia el valor por defecto.
+- **Token de Discogs** (RF-14): dice si hay uno guardado, sin mostrarlo, y permite cambiarlo con la misma comprobación que en la bienvenida.
+- **Acerca de:** versión de la app; fuentes de datos (Discogs, y como respaldo MusicBrainz y Cover Art Archive) con la atribución «Data provided by Discogs» enlazada a discogs.com y el aviso de no afiliación a Discogs (ADR-005); fuente tipográfica DM Sans (SIL Open Font License).
+
+```gherkin
+Escenario: Orden por defecto
+  Dado que en Ajustes elijo "Título" como orden por defecto
+  Cuando vuelvo a abrir la app y entro en mi Biblioteca
+  Entonces está ordenada por título
+
+Escenario: Vista por defecto
+  Dado que en Ajustes elijo la vista "Lista"
+  Cuando entro en mi Wishlist
+  Entonces la veo en lista
+
+Escenario: Cambiar el token
+  Dado que estoy en Ajustes
+  Cuando pulso "Cambiar token" y pego uno que Discogs acepta
+  Entonces se guarda el token nuevo y vuelvo a Ajustes
+
+Escenario: Acerca de
+  Dado que estoy en Ajustes
+  Entonces veo la versión de la app, las fuentes de datos y sus atribuciones
+```
 
 ### RF-14 · Token de Discogs de cada usuario
 Cada persona que usa la app pone su propio token personal de Discogs (ADR-006).

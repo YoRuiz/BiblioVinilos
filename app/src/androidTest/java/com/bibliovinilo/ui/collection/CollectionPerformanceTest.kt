@@ -1,5 +1,6 @@
 package com.bibliovinilo.ui.collection
 
+import com.bibliovinilo.domain.sort.CollectionView
 import android.util.Log
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText

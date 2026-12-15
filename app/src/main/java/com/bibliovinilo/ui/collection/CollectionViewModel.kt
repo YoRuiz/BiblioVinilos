@@ -7,7 +7,9 @@ import com.bibliovinilo.data.db.CollectionList
 import com.bibliovinilo.data.db.CollectionItemEntity
 import com.bibliovinilo.data.repository.CollectionRepository
 import com.bibliovinilo.data.repository.CollectionService
+import com.bibliovinilo.domain.settings.AppSettings
 import com.bibliovinilo.domain.sort.CollectionSort
+import com.bibliovinilo.domain.sort.CollectionView
 import com.bibliovinilo.domain.sort.Section
 import com.bibliovinilo.domain.sort.sectionsFor
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,8 +30,6 @@ import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 /** Las dos vistas de RF-07. */
-enum class CollectionView { SHELF, LIST }
-
 /** Estado de una lista de la colección (RF-07). */
 sealed interface CollectionState {
     data object Loading : CollectionState
@@ -61,7 +61,8 @@ sealed interface CollectionMessage {
 
 /**
  * Biblioteca o Wishlist ordenada, agrupada y filtrada, desde Room y sin conexión (RF-07, RNF-01).
- * El orden y el filtro se conservan al girar la pantalla o volver de la ficha.
+ * El orden y el filtro se conservan al girar la pantalla o volver de la ficha. El orden y la
+ * vista empiezan con los de Ajustes (RF-13); cambiarlos aquí no toca el valor por defecto.
  */
 abstract class CollectionViewModel(
     list: CollectionList,
@@ -69,6 +70,7 @@ abstract class CollectionViewModel(
     private val service: CollectionService,
     json: Json,
     private val savedState: SavedStateHandle,
+    settings: AppSettings,
 ) : ViewModel() {
 
     private val _pendingRemoval = MutableStateFlow<CollectionItem?>(null)
@@ -121,18 +123,29 @@ abstract class CollectionViewModel(
         _message.value = message
     }
 
-    val sort: StateFlow<CollectionSort> = savedState.getStateFlow(KEY_SORT, CollectionSort.ARTIST)
+    /** El elegido en esta lista o, si no, el de Ajustes. La lista espera a saberlo para no saltar. */
+    private val chosenSort: Flow<CollectionSort> =
+        combine(savedState.getStateFlow<CollectionSort?>(KEY_SORT, null), settings.defaultSort) { chosen, default ->
+            chosen ?: default
+        }
+    val sort: StateFlow<CollectionSort> = chosenSort.stateIn(viewModelScope, SharingStarted.Eagerly, CollectionSort.ARTIST)
     val query: StateFlow<String> = savedState.getStateFlow(KEY_QUERY, "")
 
-    /** Estantería por defecto (RF-07); cuando exista Ajustes (RF-13) saldrá de allí. */
-    val view: StateFlow<CollectionView> = savedState.getStateFlow(KEY_VIEW, CollectionView.SHELF)
+    /** La elegida en esta lista o, si no, la de Ajustes (estantería si no se ha tocado, RF-07). */
+    private val chosenView: Flow<CollectionView> =
+        combine(savedState.getStateFlow<CollectionView?>(KEY_VIEW, null), settings.defaultView) { chosen, default ->
+            chosen ?: default
+        }
+    val view: StateFlow<CollectionView> = chosenView.stateIn(viewModelScope, SharingStarted.Eagerly, CollectionView.SHELF)
 
     fun onViewChange(value: CollectionView) {
         savedState[KEY_VIEW] = value
     }
 
     val state: StateFlow<CollectionState> =
-        collectionState(repository.observeList(list).map { entries -> entries.map { it.toItem(json) } }, sort, query)
+        // También espera a la vista: así la lista no sale un instante en estantería y luego cambia.
+        collectionState(repository.observeList(list).map { entries -> entries.map { it.toItem(json) } }, chosenSort, query)
+            .combine(chosenView) { state, _ -> state }
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), CollectionState.Loading)
 
@@ -172,7 +185,8 @@ class LibraryViewModel @Inject constructor(
     service: CollectionService,
     json: Json,
     savedState: SavedStateHandle,
-) : CollectionViewModel(CollectionList.LIBRARY, repository, service, json, savedState)
+    settings: AppSettings,
+) : CollectionViewModel(CollectionList.LIBRARY, repository, service, json, savedState, settings)
 
 @HiltViewModel
 class WishlistViewModel @Inject constructor(
@@ -180,7 +194,8 @@ class WishlistViewModel @Inject constructor(
     service: CollectionService,
     json: Json,
     savedState: SavedStateHandle,
-) : CollectionViewModel(CollectionList.WISHLIST, repository, service, json, savedState) {
+    settings: AppSettings,
+) : CollectionViewModel(CollectionList.WISHLIST, repository, service, json, savedState, settings) {
 
     /**
      * RF-09 «Lo tengo»: pasa la edición a la Biblioteca conservando su fecha de alta en la

@@ -11,7 +11,10 @@ import com.bibliovinilo.data.repository.CollectionRepository
 import com.bibliovinilo.data.repository.CollectionService
 import com.bibliovinilo.data.repository.ReleaseRepository
 import com.bibliovinilo.data.db.TestData
+import com.bibliovinilo.data.settings.FakeSettings
 import com.bibliovinilo.di.CatalogModule
+import com.bibliovinilo.domain.sort.CollectionSort
+import com.bibliovinilo.domain.sort.CollectionView
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
@@ -54,7 +57,9 @@ class WishlistViewModelTest {
         dir.deleteRecursively()
     }
 
-    private fun viewModel() = WishlistViewModel(collection, service, CatalogModule.provideJson(), SavedStateHandle())
+    private val settings = FakeSettings()
+
+    private fun viewModel() = WishlistViewModel(collection, service, CatalogModule.provideJson(), SavedStateHandle(), settings)
 
     private suspend fun CollectionViewModel.loaded(): CollectionState.Loaded =
         withTimeout(5_000) { state.filterIsInstance<CollectionState.Loaded>().first() }
@@ -119,5 +124,28 @@ class WishlistViewModelTest {
         withTimeout(5_000) { wishlist.state.first { it == CollectionState.Empty } }
         assertNull(wishlist.message.value)
         assertEquals(1, collection.observeList(CollectionList.LIBRARY).first().size)
+    }
+
+    // RF-13 · Escenarios: Orden por defecto y Vista por defecto
+    @Test
+    fun theListOpensWithTheDefaultsAndAChoiceHereDoesNotChangeThem() = runBlocking {
+        settings.defaultSort.value = CollectionSort.TITLE
+        settings.defaultView.value = CollectionView.LIST
+        val id = releases.saveSnapshot(TestData.release(id = "x", externalId = "1"))
+        collection.addToWishlist(id)
+        val wishlist = viewModel()
+        wishlist.loaded()
+        assertEquals(CollectionSort.TITLE, wishlist.sort.value)
+        assertEquals(CollectionView.LIST, wishlist.view.value)
+
+        // Sin elegir nada en la lista, sigue al valor por defecto.
+        settings.defaultSort.value = CollectionSort.YEAR_DESC
+        withTimeout(5_000) { wishlist.sort.first { it == CollectionSort.YEAR_DESC } }
+
+        // Elegido en la lista: manda en la lista, y Ajustes no cambia.
+        wishlist.onViewChange(CollectionView.SHELF)
+        settings.defaultView.value = CollectionView.LIST
+        withTimeout(5_000) { wishlist.view.first { it == CollectionView.SHELF } }
+        assertEquals(CollectionView.LIST, settings.defaultView.value)
     }
 }

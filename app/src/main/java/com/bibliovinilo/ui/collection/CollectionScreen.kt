@@ -1,5 +1,6 @@
 package com.bibliovinilo.ui.collection
 
+import com.bibliovinilo.domain.sort.CollectionView
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

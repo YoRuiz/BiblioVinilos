@@ -1,5 +1,6 @@
 package com.bibliovinilo.ui.collection
 
+import com.bibliovinilo.domain.sort.CollectionView
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText

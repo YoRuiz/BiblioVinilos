@@ -28,6 +28,8 @@ class OpenTabTest {
                 composable<LibraryRoute> { Text("lista biblioteca") }
                 composable<WishlistRoute> { Text("lista wishlist") }
                 composable<SearchRoute> { Text("buscar") }
+                composable<SettingsRoute> { Text("ajustes") }
+                composable<TokenRoute> { Text("cambiar token") }
                 composable<BarcodeResultsRoute> { Text("resultados") }
                 composable<ReleaseDetailRoute> { Text("ficha ${it.toRoute<ReleaseDetailRoute>().externalId}") }
             }
@@ -73,5 +75,19 @@ class OpenTabTest {
         go { openTab(TopLevelDestination.LIBRARY) }
         go { openTab(TopLevelDestination.SEARCH) }
         rule.onNodeWithText("resultados").assertExists()
+    }
+
+    // RF-13: tras cambiar el token se vuelve a Ajustes; la pestaña siempre abre Ajustes.
+    @Test
+    fun settingsIsATabThatOpensAtItsRoot() {
+        go { openTab(TopLevelDestination.SETTINGS) }
+        go { navigate(TokenRoute) }
+        go { popBackStack() }
+        rule.onNodeWithText("ajustes").assertExists()
+        go { navigate(TokenRoute) }
+        go { openTab(TopLevelDestination.LIBRARY) }
+        go { openTab(TopLevelDestination.SETTINGS) }
+        rule.onNodeWithText("ajustes").assertExists()
+        rule.onNodeWithText("cambiar token").assertDoesNotExist()
     }
 }
