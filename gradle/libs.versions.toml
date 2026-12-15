@@ -18,6 +18,7 @@ okhttp = "5.5.1"
 retrofit = "3.0.0"
 camerax = "1.7.0"
 coil = "3.7.0"
+sceneview = "4.79.0"
 mlkitBarcode = "17.3.0"
 androidxTestRunner = "1.7.0"
 androidxTestExtJunit = "1.3.0"
@@ -62,6 +63,8 @@ camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" 
 camera-mlkit-vision = { module = "androidx.camera:camera-mlkit-vision", version.ref = "camerax" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
+# Visor 3D (RF-10, spike T-60): SceneView sobre Filament
+sceneview = { module = "io.github.sceneview:sceneview", version.ref = "sceneview" }
 # Modelo empaquetado: no depende de Google Play Services (ADR-004).
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkitBarcode" }
 

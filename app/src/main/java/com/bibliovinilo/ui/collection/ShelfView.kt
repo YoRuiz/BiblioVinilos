@@ -54,6 +54,7 @@ import coil3.compose.AsyncImage
 import com.bibliovinilo.R
 import com.bibliovinilo.domain.catalog.VinylColor
 import com.bibliovinilo.domain.catalog.VinylFinish
+import com.bibliovinilo.ui.components.drawVinylFace
 import com.bibliovinilo.ui.theme.BiblioPalette
 import java.io.File
 import kotlin.random.Random
@@ -233,7 +234,6 @@ private fun NoCover(title: String, artist: String) {
  */
 @Composable
 fun VinylDisc(vinyl: VinylColor, seed: Int, pictureModel: Any?, modifier: Modifier = Modifier) {
-    val base = vinyl.color()
     Box(modifier) {
         if (vinyl.finish == VinylFinish.PICTURE && pictureModel != null) {
             AsyncImage(
@@ -244,61 +244,9 @@ fun VinylDisc(vinyl: VinylColor, seed: Int, pictureModel: Any?, modifier: Modifi
             )
         }
         Canvas(Modifier.fillMaxSize()) {
-            val radius = size.minDimension / 2
-            when (vinyl.finish) {
-                VinylFinish.SOLID -> drawCircle(base)
-                VinylFinish.TRANSLUCENT -> drawCircle(base.copy(alpha = 0.55f))
-                VinylFinish.MARBLED -> drawCircle(
-                    Brush.sweepGradient(
-                        listOf(base, lerp(base, Color.White, 0.45f), base, lerp(base, Color.Black, 0.25f), base),
-                        center,
-                    ),
-                )
-                VinylFinish.SPLATTER -> {
-                    drawCircle(base)
-                    drawSplatter(base, radius, seed)
-                }
-                VinylFinish.PICTURE -> if (pictureModel == null) drawCircle(base)
-            }
-            drawGrooves(base, radius, picture = vinyl.finish == VinylFinish.PICTURE)
-            if (vinyl.finish != VinylFinish.PICTURE) {
-                drawCircle(LABEL, radius = radius * 0.34f)
-            }
-            drawCircle(HOLE, radius = radius * 0.04f)
+            drawVinylFace(vinyl, seed, pictureBelow = pictureModel != null)
         }
     }
 }
 
-private val LABEL = lerp(BiblioPalette.Wall, BiblioPalette.Sun, 0.55f)
-private val HOLE = BiblioPalette.Wall
 
-private fun VinylColor.color(): Color = Color(hex.toColorInt())
-
-/** Surcos: anillos finos, claros sobre disco oscuro y oscuros sobre disco claro. */
-private fun DrawScope.drawGrooves(base: Color, radius: Float, picture: Boolean) {
-    val dark = base.luminance() < 0.4f
-    val groove = if (dark || picture) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.10f)
-    val width = (radius * 0.012f).coerceAtLeast(1f)
-    var r = radius * 0.94f
-    while (r > radius * 0.40f) {
-        drawCircle(groove, radius = r, style = Stroke(width))
-        r -= radius * 0.07f
-    }
-}
-
-/** Salpicado: manchas en colores de contraste, siempre iguales para el mismo disco. */
-private fun DrawScope.drawSplatter(base: Color, radius: Float, seed: Int) {
-    val random = Random(seed)
-    val colors = listOf(BiblioPalette.Cream, BiblioPalette.Ink, lerp(base, Color.White, 0.5f))
-    repeat(SPLATTER_DOTS) {
-        val angle = random.nextFloat() * 2 * Math.PI.toFloat()
-        val distance = radius * (0.38f + random.nextFloat() * 0.55f)
-        drawCircle(
-            colors[random.nextInt(colors.size)],
-            radius = radius * (0.02f + random.nextFloat() * 0.05f),
-            center = center + Offset(kotlin.math.cos(angle) * distance, kotlin.math.sin(angle) * distance),
-        )
-    }
-}
-
-private const val SPLATTER_DOTS = 18

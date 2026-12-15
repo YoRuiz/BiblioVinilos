@@ -48,7 +48,8 @@
 - [x] **T-51** Prueba sencilla de rendimiento: 500 discos sintéticos en estantería y en lista. [RNF-02] — _Hecho 2026-12-15. Reducida por el propietario: la colección no pasará de 100–200 discos, así que no se añade Macrobenchmark ni Baseline Profile (RNF-02 ajustado). `CollectionPerformanceTest` recorre 500 discos hasta el último a deslizamientos rápidos, con vinilos de todos los acabados: estantería en unos 2,5 s y lista en unos 6 s, en emulador y compilación de depuración, solo como referencia. Un test unitario comprueba que ordenar, agrupar y filtrar 500 discos tarda menos de 1 s. Suite 103 OK._
 
 ## Fase 6 · Visor 3D
-- [ ] **T-60** **Spike**: SceneView/Filament en Compose con un disco y una textura; medir fps en el móvil real. Resultado en ADR-004.
+- [x] **T-60** **Spike**: SceneView/Filament en Compose con un disco y una textura; medir fps en el móvil real. Resultado en ADR-007.
+  - Hecho el 2026-12-15: `VinylViewer` (funda, portada y vinilo con su color) con SceneView 4.79.0. En un Redmi Note 14 Pro (gama media, 120 Hz): 27–36 fps con la calidad por defecto y 92–120 fps con `RenderQuality.Performance`, que queda por defecto. La cara del vinilo se dibuja con la misma función que la estantería (`drawVinylFace`). Desviaciones: el resultado va en ADR-007, porque ADR-004 ya estaba ocupado. Queda la pantalla de medición `ViewerSpikeActivity`, solo en depuración. Pendiente para T-61: con Performance la escena se ve más apagada.
 - [ ] **T-61** Escena: funda + vinilo + etiqueta, gestos de giro y zoom. [RF-10]
 - [ ] **T-62** Color/picture disc según particularidades; animación de sacar el disco.
 - [ ] **T-63** Carga diferida y fallback 2D. [RNF-04]

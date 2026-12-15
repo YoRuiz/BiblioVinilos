@@ -21,7 +21,7 @@ Al quedar fuera iOS desaparece la principal ventaja de un framework multiplatafo
 | Base de datos | Room (SQLite) con migraciones exportadas y testeadas |
 | Red | Retrofit + OkHttp + kotlinx.serialization |
 | Imágenes | Coil |
-| 3D | [Propuesta] SceneView (motor Filament); alternativa: Filament directo u OpenGL ES. Validar en spike T-60. |
+| 3D | SceneView 4.79.0 (motor Filament 1.77.3), `RenderQuality.Performance`. Validado en el spike T-60 (ADR-007). |
 | Tests | JUnit, Turbine (Flows), MockWebServer, tests de migración de Room, Compose UI Test; Maestro para E2E |
 | Calidad | ktlint o detekt, Android Lint |
 | Build | Gradle (Kotlin DSL) + version catalog (`libs.versions.toml`) |
@@ -152,6 +152,8 @@ Reglas de dominio (módulo `domain`, Kotlin puro, con tests unitarios):
 - Texturas desde archivos locales (funciona sin conexión).
 - Carga diferida del visor para no penalizar la apertura de la ficha; texturas limitadas a 1024 px.
 - Fallback 2D si falla la inicialización del motor 3D.
+- Texturas de tamaño fijo que viven lo que el visor y se reescriben con `setBitmap`; se destruyen después de los materiales (ADR-007).
+- La cara del vinilo se dibuja con la misma función que la estantería (`drawVinylFace`), transparente fuera del disco.
 
 ## 6. Identidad visual en código (especificación §5)
 - `ui/theme`: `ColorScheme` claro y oscuro construidos con la paleta fija; `Typography` con DM Sans; `Shapes` con esquinas generosas.
