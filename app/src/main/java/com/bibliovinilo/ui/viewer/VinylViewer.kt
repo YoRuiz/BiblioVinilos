@@ -48,6 +48,7 @@ import kotlinx.coroutines.delay
  * picture disc, con la portada como imagen del disco. Al abrirse, el vinilo sale de la funda y gira.
  * [label] es la imagen de la etiqueta central (la de la etiqueta, la portada o la genérica).
  * Arrastrar gira la cámara y pellizcar hace zoom (gestos por defecto de SceneView).
+ * Con [discs] > 1 (un doble LP, una caja) salen todos, escalonados (T-64).
  *
  * Medidas en metros, como un LP: funda de 31,5 cm y vinilo de 30 cm.
  */
@@ -58,6 +59,7 @@ fun VinylViewer(
     vinyl: VinylColor,
     seed: Int,
     modifier: Modifier = Modifier,
+    discs: Int = 1,
     spin: Boolean = true,
     // Performance: la calidad por defecto se queda en ~30 fps en gama media (ADR-007).
     renderQuality: RenderQuality = RenderQuality.Performance,
@@ -108,7 +110,9 @@ fun VinylViewer(
     var ready by remember { mutableStateOf(false) }
     val pullOut = rememberPullOut(key = vinyl to seed, start = ready)
     // Recordado: el visor se recompone al empezar y acabar la salida, y el nodo solo se entrega al crearse.
-    val motion = remember { DiscMotion() }
+    val shown = discs.coerceIn(1, MAX_DISCS_SHOWN)
+    val motion = remember(shown) { DiscMotion(shown) }
+    val sleeveDepth = sleeveDepth(shown)
     SceneView(
         // Fondo transparente: se ve lo que haya detrás (la pared de la app y, mientras arranca, el disco en 2D).
         modifier = modifier,
@@ -123,9 +127,10 @@ fun VinylViewer(
         // El encuadre lo fija la cámara: el disco girando no debe reencuadrar la escena.
         autoCenterContent = false,
         autoFitContent = false,
+        // Con más discos el conjunto es más ancho: la cámara se aleja y se centra en él.
         cameraManipulator = rememberCameraManipulator(
-            orbitRadius = ORBIT_RADIUS,
-            targetPosition = Float3(TARGET_X, 0f, 0f),
+            orbitRadius = ORBIT_RADIUS * groupWidth(shown) / groupWidth(1),
+            targetPosition = Float3(groupCenterX(shown), 0f, 0f),
         ),
         onFrame = { nanos ->
             onFrame?.invoke(nanos)
@@ -140,16 +145,17 @@ fun VinylViewer(
         },
     ) {
         // Funda: caja fina con la portada delante.
-        CubeNode(size = Float3(SLEEVE, SLEEVE, SLEEVE_DEPTH), materialInstance = sleeveMaterial)
+        CubeNode(size = Float3(SLEEVE, SLEEVE, sleeveDepth), materialInstance = sleeveMaterial)
         PlaneNode(
             size = Float3(SLEEVE, SLEEVE, 0f),
             materialInstance = coverMaterial,
-            position = Float3(0f, 0f, SLEEVE_DEPTH / 2 + 0.0005f),
+            position = Float3(0f, 0f, sleeveDepth / 2 + 0.0005f),
         )
-        // Vinilo: empieza dentro de la funda (entre sus dos caras) y sale por la derecha.
-        Node(
-            position = Float3(0f, 0f, 0f),
-            apply = { motion.node = this },
+        // Vinilos: empiezan dentro de la funda (entre sus dos caras) y salen por la derecha.
+        // El 0 es el de delante; los de detrás salen más, y se ve su borde a la derecha.
+        for (index in 0 until shown) Node(
+            position = Float3(0f, 0f, discZ(index, shown)),
+            apply = { motion.nodes[index] = this },
         ) {
             CylinderNode(
                 radius = DISC_RADIUS,
@@ -208,20 +214,21 @@ private class ViewerTextures(private val engine: Engine) {
     private fun blank(): Texture = ImageTexture.Builder().bitmap(plainTexture(Color.Transparent)).build(engine)
 }
 
-/** Posición y giro del vinilo, fotograma a fotograma. */
-private class DiscMotion {
-    var node: Node? = null
+/** Posición y giro de los vinilos, fotograma a fotograma. */
+private class DiscMotion(private val discs: Int) {
+    val nodes = arrayOfNulls<Node>(discs)
     var frames = 0
     private var degrees = 0f
     private var lastFrame = 0L
 
     fun onFrame(nanos: Long, progress: Float, spin: Boolean) {
-        val disc = node ?: return
-        disc.position = Float3(DISC_X * progress, 0f, 0f)
         // Gira solo cuando ya está fuera, como en un tocadiscos (33⅓ rpm).
-        if (spin && progress >= SPIN_FROM && lastFrame != 0L) {
-            degrees = (degrees + (nanos - lastFrame) / NANOS_PER_SECOND * SPIN_DEGREES_PER_SECOND) % 360f
-            disc.rotation = Float3(0f, 0f, -degrees)
+        val turning = spin && progress >= SPIN_FROM && lastFrame != 0L
+        if (turning) degrees = (degrees + (nanos - lastFrame) / NANOS_PER_SECOND * SPIN_DEGREES_PER_SECOND) % 360f
+        nodes.forEachIndexed { index, disc ->
+            disc ?: return@forEachIndexed
+            disc.position = Float3(discX(index) * progress, 0f, discZ(index, discs))
+            if (turning) disc.rotation = Float3(0f, 0f, -degrees)
         }
         lastFrame = nanos
     }
@@ -263,13 +270,32 @@ private fun plainTexture(color: Color): Bitmap =
 
 private const val TEXTURE_PX = VINYL_TEXTURE_PX
 
-/** Distancia de la cámara: la funda y el vinilo ocupan casi todo el ancho en vertical. */
+/** Distancia de la cámara con un disco: la funda y el vinilo ocupan casi todo el ancho en vertical. */
 private const val ORBIT_RADIUS = 1.5f
-
-/** El centro del conjunto funda + vinilo, para que la cámara gire a su alrededor. */
-private const val TARGET_X = 0.12f
 internal const val SLEEVE = 0.315f
 private const val SLEEVE_DEPTH = 0.004f
+
+/** Discos que se dibujan como máximo; una caja con más muestra estos (RF-10). */
+internal const val MAX_DISCS_SHOWN = 4
+
+/** Separación entre discos dentro de la funda y cuánto más sale cada uno de los de detrás. */
+private const val DISC_GAP = 0.004f
+internal const val FAN_STEP = 0.05f
+
+/** Hasta dónde sale el disco [index] (0, el de delante). */
+internal fun discX(index: Int): Float = DISC_X + index * FAN_STEP
+
+/** Profundidad del disco [index] de [discs]: el 0, delante; todos dentro de la funda. */
+private fun discZ(index: Int, discs: Int): Float = ((discs - 1) / 2f - index) * DISC_GAP
+
+/** La funda es más gruesa cuantos más discos lleva. */
+private fun sleeveDepth(discs: Int): Float = maxOf(SLEEVE_DEPTH, discs * DISC_GAP)
+
+/** Ancho del conjunto: de la izquierda de la funda al borde del último disco. */
+internal fun groupWidth(discs: Int): Float = SLEEVE / 2 + discX(discs - 1) + DISC_RADIUS
+
+/** El centro del conjunto, para que la cámara gire a su alrededor. */
+private fun groupCenterX(discs: Int): Float = (discX(discs - 1) + DISC_RADIUS - SLEEVE / 2) / 2
 private const val FACE_ROUGHNESS = 0.6f
 private const val FACE_REFLECTANCE = 0.15f
 internal const val DISC_RADIUS = 0.15f

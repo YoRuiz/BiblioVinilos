@@ -80,6 +80,7 @@ fun VinylViewerScreen(onBack: () -> Unit, viewModel: VinylViewerViewModel = hilt
                     vinyl = current.disc.vinyl,
                     seed = current.disc.seed,
                     modifier = modifier,
+                    discs = current.disc.discs,
                     onReady = onShown,
                 )
             }
@@ -138,6 +139,7 @@ fun VinylViewerContent(
                 disc.seed,
                 pulledOut = if (supports3d) 0f else flatPullOut.value,
                 modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 1f - viewerAlpha }.testTag(VINYL_FLAT),
+                discs = disc.discs,
             )
         }
         if (started) {

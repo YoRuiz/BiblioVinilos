@@ -8,6 +8,7 @@ import com.bibliovinilo.data.db.BiblioDatabase
 import com.bibliovinilo.data.db.TestData
 import com.bibliovinilo.data.repository.CollectionRepository
 import com.bibliovinilo.data.repository.ReleaseRepository
+import com.bibliovinilo.di.CatalogModule
 import com.bibliovinilo.domain.catalog.VinylFinish
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -41,6 +42,7 @@ class VinylViewerViewModelTest {
         SavedStateHandle(mapOf("source" to "DISCOGS", "externalId" to externalId)),
         collection,
         ViewerSupport { supports3d },
+        CatalogModule.provideJson(),
     )
 
     private suspend fun VinylViewerViewModel.settled(): ViewerState =
@@ -65,6 +67,20 @@ class VinylViewerViewModelTest {
         assertEquals("/data/covers/x.img", disc.coverPath)
         assertEquals(VinylFinish.MARBLED, disc.vinyl.finish)
         assertEquals("#8E2B1F", disc.vinyl.hex)
+    }
+
+    // RF-10 · Escenario: Doble LP (el número de discos sale del formato guardado)
+    @Test
+    fun theNumberOfDiscsComesFromTheStoredFormat() = runBlocking {
+        val formats = """[{"name":"Vinyl","quantity":2,"descriptions":["LP","Album"]},{"name":"CD","quantity":1}]"""
+        val double = releases.saveSnapshot(TestData.release(id = "d", externalId = "2").copy(formatJson = formats))
+        val single = releases.saveSnapshot(TestData.release(id = "s", externalId = "1"))
+        val broken = releases.saveSnapshot(TestData.release(id = "b", externalId = "3").copy(formatJson = "no es json"))
+        listOf(double, single, broken).forEach { collection.addToLibrary(it) }
+
+        assertEquals(2, (viewModel("2").settled() as ViewerState.Ready).disc.discs)
+        assertEquals(1, (viewModel("1").settled() as ViewerState.Ready).disc.discs)
+        assertEquals(1, (viewModel("3").settled() as ViewerState.Ready).disc.discs)
     }
 
     // RF-10 · Escenario: Móvil que no puede con el 3D

@@ -3,6 +3,7 @@ package com.bibliovinilo.data.repository
 import com.bibliovinilo.data.db.CatalogSource
 import com.bibliovinilo.data.db.ReleaseEntity
 import com.bibliovinilo.domain.catalog.ReleaseDetail
+import com.bibliovinilo.domain.catalog.ReleaseFormat
 import com.bibliovinilo.domain.catalog.extractParticularities
 import com.bibliovinilo.domain.catalog.parseVinylColor
 import com.bibliovinilo.domain.sort.SortKeys
@@ -82,3 +83,15 @@ fun ReleaseDetail.toSnapshot(json: Json, fetchedAt: Long): ReleaseEntity {
 
 /** Portada de la edición: la imagen principal o, si no la hay, la primera. */
 fun ReleaseDetail.coverUrl(): String? = (images.firstOrNull { it.type == "primary" } ?: images.firstOrNull())?.url
+
+/** Formatos guardados en la instantánea; vacío si no hay o no se pueden leer. */
+fun ReleaseEntity.storedFormats(json: Json): List<ReleaseFormat> {
+    val stored = formatJson ?: return emptyList()
+    return try {
+        json.decodeFromString(ListSerializer(StoredFormat.serializer()), stored)
+            .map { ReleaseFormat(it.name, it.quantity, it.text, it.descriptions) }
+    } catch (@Suppress("SwallowedException") e: IllegalArgumentException) {
+        // Instantánea antigua o dañada: el visor sigue con un disco.
+        emptyList()
+    }
+}

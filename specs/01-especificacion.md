@@ -2,7 +2,7 @@
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
 > Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
-> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo; RF-07: la barra inferior vuelve a la lista; RF-08: borrar desde la ficha.
+> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo; RF-07: la barra inferior vuelve a la lista; RF-08: borrar desde la ficha; RF-10: varios discos en el visor.
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
 
@@ -169,6 +169,7 @@ En la ficha de un disco guardado en la Biblioteca o la Wishlist, el botón **«V
 - El vinilo refleja sus particularidades cuando se conozcan: **color** (negro por defecto, color/transparente/marmoleado si la edición lo indica), picture disc (la imagen como textura del disco).
 - Etiqueta central: imagen de la etiqueta si el catálogo la proporciona; si no, recorte de la portada o etiqueta genérica con artista y título.
 - Interacción: girar con el dedo, zoom con pellizco, animación de sacar el vinilo de la funda, giro del disco.
+- **Varios discos:** si la edición tiene más de un vinilo (p. ej. un doble LP), salen todos de la funda, escalonados, con el mismo color; se dibujan hasta 4 (una caja con más muestra 4). La funda es más gruesa cuantos más discos lleva.
 - Si el dispositivo no soporta la escena 3D, mostrar portada en 2D sin bloquear la ficha.
 
 ```gherkin
@@ -178,6 +179,11 @@ Escenario: Ver un disco guardado en 3D
   Entonces veo la funda con su portada y el vinilo con su color
   Y puedo girarlo arrastrando y ampliarlo pellizcando
   Y con atrás vuelvo a la ficha
+
+Escenario: Doble LP
+  Dado un disco guardado cuyo formato es "2 × Vinyl, LP"
+  Cuando abro su visor 3D
+  Entonces salen dos vinilos de la funda, escalonados
 
 Escenario: Edición sin guardar
   Dada la ficha de una edición que no está en ninguna lista

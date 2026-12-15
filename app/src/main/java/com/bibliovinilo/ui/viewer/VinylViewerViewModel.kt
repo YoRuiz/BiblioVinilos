@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.bibliovinilo.data.repository.CollectionRepository
 import com.bibliovinilo.domain.catalog.CatalogSourceId
 import com.bibliovinilo.domain.catalog.VinylColor
+import com.bibliovinilo.domain.catalog.vinylDiscCount
+import com.bibliovinilo.data.repository.storedFormats
+import kotlinx.serialization.json.Json
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,6 +26,8 @@ data class ViewerDisc(
     val labelPath: String?,
     val vinyl: VinylColor,
     val seed: Int,
+    /** Vinilos de la edición (T-64); 1 si el catálogo no lo dice. */
+    val discs: Int = 1,
 )
 
 sealed interface ViewerState {
@@ -41,6 +46,7 @@ class VinylViewerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     repository: CollectionRepository,
     support: ViewerSupport,
+    json: Json,
 ) : ViewModel() {
 
     /** Se mira una vez: carga las bibliotecas del motor 3D, fuera del hilo principal. */
@@ -63,6 +69,7 @@ class VinylViewerViewModel @Inject constructor(
                         labelPath = release.labelImageLocalPath,
                         vinyl = VinylColor.fromStored(release.vinylColor, release.vinylColorHex),
                         seed = release.id.hashCode(),
+                        discs = vinylDiscCount(release.storedFormats(json))?.coerceAtLeast(1) ?: 1,
                     ),
                     supports3d = supports3d,
                 )

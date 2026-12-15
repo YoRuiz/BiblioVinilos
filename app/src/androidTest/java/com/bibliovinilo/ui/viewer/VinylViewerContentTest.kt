@@ -17,6 +17,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -76,6 +81,37 @@ class VinylViewerContentTest {
         compose.waitForIdle()
         Thread.sleep(1_500) // unos cuantos fotogramas del motor
         compose.onNodeWithTag(VINYL_VIEWER).assertIsDisplayed()
+    }
+
+    // RF-10 · Escenario: Doble LP (la escena real con dos discos, y una caja con más se queda en 4)
+    @Test
+    fun aDoubleLpSceneRendersWithoutCrashing() {
+        val cover = createBitmap(300, 300).apply { eraseColor(0xFF2F6F8F.toInt()) }
+        val double = disc.copy(discs = 2)
+        compose.setContent {
+            BiblioViniloTheme {
+                VinylViewerContent(double, cover = cover, label = cover, supports3d = true, onBack = {}) { modifier, onShown ->
+                    VinylViewer(cover, cover, double.vinyl, double.seed, modifier, discs = double.discs, spin = false, onReady = onShown)
+                }
+            }
+        }
+        compose.waitForIdle()
+        Thread.sleep(1_500)
+        compose.onNodeWithTag(VINYL_VIEWER).assertIsDisplayed()
+    }
+
+    // RF-10 · Escenario: Doble LP (en 2D salen los dos; una caja de 6 muestra 4)
+    @Test
+    fun theFlatViewerDrawsOneVinylPerDiscUpToFour() {
+        var discs by mutableStateOf(2)
+        compose.setContent {
+            BiblioViniloTheme { VinylFlat(null, null, disc.vinyl, disc.seed, pulledOut = 1f, discs = discs) }
+        }
+        compose.onAllNodesWithTag(FLAT_DISC).assertCountEquals(2)
+        discs = 6
+        compose.onAllNodesWithTag(FLAT_DISC).assertCountEquals(MAX_DISCS_SHOWN)
+        discs = 0
+        compose.onAllNodesWithTag(FLAT_DISC).assertCountEquals(1)
     }
 
     // RF-10 · Escenario: Móvil que no puede con el 3D
