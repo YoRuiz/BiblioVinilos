@@ -1,5 +1,7 @@
 package com.bibliovinilo.ui.collection
 
+import com.bibliovinilo.ui.export.ExportButton
+import com.bibliovinilo.ui.export.WishlistExportDialogs
 import com.bibliovinilo.domain.sort.CollectionView
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -98,8 +100,27 @@ fun LibraryScreen(onOpenRelease: (externalId: String) -> Unit, viewModel: Librar
     CollectionRoute(CollectionKind.LIBRARY, viewModel, onOpenRelease)
 
 @Composable
-fun WishlistScreen(onOpenRelease: (externalId: String) -> Unit, viewModel: WishlistViewModel = hiltViewModel()) =
-    CollectionRoute(CollectionKind.WISHLIST, viewModel, onOpenRelease, onMoveToLibrary = viewModel::moveToLibrary)
+fun WishlistScreen(onOpenRelease: (externalId: String) -> Unit, viewModel: WishlistViewModel = hiltViewModel()) {
+    CollectionRoute(
+        CollectionKind.WISHLIST,
+        viewModel,
+        onOpenRelease,
+        onMoveToLibrary = viewModel::moveToLibrary,
+        onExport = viewModel::startExport,
+    )
+    val export by viewModel.export.collectAsStateWithLifecycle()
+    val layout by viewModel.layout.collectAsStateWithLifecycle()
+    WishlistExportDialogs(
+        step = export,
+        layout = layout,
+        onLayoutChange = viewModel::onLayoutChange,
+        onSave = viewModel::saveExport,
+        onShare = viewModel::shareExport,
+        onAcceptNotice = viewModel::acceptShareNotice,
+        onCancel = viewModel::cancelExport,
+        onShareLaunched = viewModel::shareLaunched,
+    )
+}
 
 @Composable
 private fun CollectionRoute(
@@ -107,6 +128,7 @@ private fun CollectionRoute(
     viewModel: CollectionViewModel,
     onOpenRelease: (String) -> Unit,
     onMoveToLibrary: ((CollectionItem) -> Unit)? = null,
+    onExport: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sort by viewModel.sort.collectAsStateWithLifecycle()
@@ -144,6 +166,7 @@ private fun CollectionRoute(
             onOpen = { onOpenRelease(it.externalId) },
             onMoveToLibrary = onMoveToLibrary,
             onRemove = viewModel::requestRemove,
+            onExport = onExport,
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
@@ -155,6 +178,8 @@ private fun messageText(kind: CollectionKind, message: CollectionMessage): Strin
     CollectionMessage.MoveFailed -> stringResource(R.string.collection_move_failed)
     is CollectionMessage.Removed -> stringResource(kind.removedRes, message.title)
     CollectionMessage.RemoveFailed -> stringResource(R.string.collection_remove_failed)
+    is CollectionMessage.ExportSaved -> stringResource(R.string.export_saved, message.fileName)
+    CollectionMessage.ExportFailed -> stringResource(R.string.export_failed)
 }
 
 @Composable
@@ -213,6 +238,8 @@ fun CollectionContent(
     onRemove: (CollectionItem) -> Unit = {},
     view: CollectionView = CollectionView.SHELF,
     onViewChange: (CollectionView) -> Unit = {},
+    /** Solo en la Wishlist: «Exportar PDF» (RF-15). */
+    onExport: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxSize()) {
         Row(
@@ -224,6 +251,9 @@ fun CollectionContent(
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
+            if (state is CollectionState.Loaded && onExport != null) {
+                ExportButton(onExport)
+            }
             if (state is CollectionState.Loaded) {
                 Text(
                     countText(state),

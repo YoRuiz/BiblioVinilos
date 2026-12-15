@@ -29,5 +29,6 @@
 ## Ideas para futuras versiones (no comprometidas)
 - Enlace a Spotify (RF-11), empezando por la vía MusicBrainz, que no requiere Premium.
 - Copia de seguridad (RF-12).
+- Elegir un fondo para el PDF de la Wishlist (RF-15).
 - Estado de conservación (Goldmine: M, NM, VG+…), precio de compra y ubicación física.
 - Escaneo continuo en tienda: ver al instante si un disco ya lo tienes o está en tu Wishlist.

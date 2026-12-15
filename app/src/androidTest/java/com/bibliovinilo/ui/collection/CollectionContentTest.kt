@@ -60,6 +60,7 @@ class CollectionContentTest {
         kind: CollectionKind = CollectionKind.LIBRARY,
         canMove: Boolean = false,
         view: CollectionView = CollectionView.LIST,
+        canExport: Boolean = false,
     ) = compose.setContent {
         BiblioViniloTheme {
             CollectionContent(
@@ -74,8 +75,36 @@ class CollectionContentTest {
                 onRemove = { events += "remove:${it.externalId}" },
                 view = view,
                 onViewChange = { events += "view:$it" },
+                onExport = if (canExport) ({ events += "export" }) else null,
             )
         }
+    }
+
+    // RF-15: «Exportar PDF» solo en la Wishlist con discos (Escenario: Wishlist vacía)
+    @Test
+    fun theWishlistWithRecordsOffersThePdfExport() {
+        show(kind = CollectionKind.WISHLIST, canExport = true)
+        compose.onNodeWithText("Exportar PDF").performClick()
+        assertEquals(listOf("export"), events)
+    }
+
+    @Test
+    fun anEmptyWishlistOrTheLibraryDoNotOfferThePdf() {
+        var state by mutableStateOf<CollectionState>(CollectionState.Empty)
+        var export by mutableStateOf(true)
+        compose.setContent {
+            BiblioViniloTheme {
+                CollectionContent(
+                    kind = CollectionKind.WISHLIST, state = state, sort = CollectionSort.ARTIST, query = "",
+                    onSortChange = {}, onQueryChange = {}, onOpen = {}, onExport = if (export) ({}) else null,
+                )
+            }
+        }
+        compose.onNodeWithText("Exportar PDF").assertDoesNotExist()
+        state = CollectionState.Loaded(items.sectionsFor(CollectionSort.ARTIST), total = items.size, shown = items.size)
+        compose.onNodeWithText("Exportar PDF").assertExists()
+        export = false // la Biblioteca no lo pasa
+        compose.onNodeWithText("Exportar PDF").assertDoesNotExist()
     }
 
     @Test

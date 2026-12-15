@@ -7,7 +7,13 @@ import com.bibliovinilo.data.db.CollectionList
 import com.bibliovinilo.data.db.CollectionItemEntity
 import com.bibliovinilo.data.repository.CollectionRepository
 import com.bibliovinilo.data.repository.CollectionService
+import com.bibliovinilo.data.repository.storedBarcodes
+import com.bibliovinilo.domain.export.PdfLayout
+import com.bibliovinilo.domain.export.PdfRecord
+import com.bibliovinilo.domain.export.WishlistPdf
+import com.bibliovinilo.domain.export.WishlistPdfExporter
 import com.bibliovinilo.domain.settings.AppSettings
+import com.bibliovinilo.domain.sort.sortedFor
 import com.bibliovinilo.domain.sort.CollectionSort
 import com.bibliovinilo.domain.sort.CollectionView
 import com.bibliovinilo.domain.sort.Section
@@ -23,6 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -57,6 +64,27 @@ sealed interface CollectionMessage {
     data class Removed(val title: String, val removed: CollectionItemEntity) : CollectionMessage
 
     data object RemoveFailed : CollectionMessage
+
+    /** RF-15: el PDF se ha guardado en Descargas con ese nombre. */
+    data class ExportSaved(val fileName: String) : CollectionMessage
+
+    data object ExportFailed : CollectionMessage
+}
+
+/** Pasos de «Exportar PDF» de la Wishlist (RF-15). */
+sealed interface ExportStep {
+    data object Hidden : ExportStep
+
+    /** Eligiendo disposición y si se guarda o se comparte. */
+    data object Choosing : ExportStep
+
+    data object Working : ExportStep
+
+    /** Primera vez que se comparte: aviso de uso personal de las carátulas (ADR-008). */
+    data object ShareNotice : ExportStep
+
+    /** PDF listo: la pantalla abre el menú de compartir de Android con [uri]. */
+    data class Share(val uri: String) : ExportStep
 }
 
 /**
@@ -68,9 +96,9 @@ abstract class CollectionViewModel(
     list: CollectionList,
     protected val repository: CollectionRepository,
     private val service: CollectionService,
-    json: Json,
+    protected val json: Json,
     private val savedState: SavedStateHandle,
-    settings: AppSettings,
+    protected val settings: AppSettings,
 ) : ViewModel() {
 
     private val _pendingRemoval = MutableStateFlow<CollectionItem?>(null)
@@ -195,7 +223,86 @@ class WishlistViewModel @Inject constructor(
     json: Json,
     savedState: SavedStateHandle,
     settings: AppSettings,
+    private val exporter: WishlistPdfExporter,
 ) : CollectionViewModel(CollectionList.WISHLIST, repository, service, json, savedState, settings) {
+
+    private val _export = MutableStateFlow<ExportStep>(ExportStep.Hidden)
+    val export: StateFlow<ExportStep> = _export.asStateFlow()
+
+    private val _layout = MutableStateFlow(PdfLayout.LIST)
+    val layout: StateFlow<PdfLayout> = _layout.asStateFlow()
+
+    fun startExport() {
+        _export.value = ExportStep.Choosing
+    }
+
+    fun cancelExport() {
+        _export.value = ExportStep.Hidden
+    }
+
+    fun onLayoutChange(value: PdfLayout) {
+        _layout.value = value
+    }
+
+    /** RF-15 «Guardar»: a Descargas, y avisa con el nombre del archivo. */
+    fun saveExport() {
+        viewModelScope.launch {
+            _export.value = ExportStep.Working
+            exporting { show(CollectionMessage.ExportSaved(exporter.save(exportRecords(), _layout.value))) }
+            _export.value = ExportStep.Hidden
+        }
+    }
+
+    /** RF-15 «Compartir»: la primera vez, antes el aviso de uso personal de las carátulas. */
+    fun shareExport() {
+        viewModelScope.launch {
+            if (settings.coverShareNoticeAccepted.first()) share() else _export.value = ExportStep.ShareNotice
+        }
+    }
+
+    fun acceptShareNotice() {
+        viewModelScope.launch {
+            settings.acceptCoverShareNotice()
+            share()
+        }
+    }
+
+    /** La pantalla ya ha abierto el menú de compartir. */
+    fun shareLaunched() {
+        _export.value = ExportStep.Hidden
+    }
+
+    private suspend fun share() {
+        _export.value = ExportStep.Working
+        val uri = exporting { exporter.prepareShare(exportRecords(), _layout.value) }
+        _export.value = uri?.let { ExportStep.Share(it) } ?: ExportStep.Hidden
+    }
+
+    private suspend fun <T> exporting(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        show(CollectionMessage.ExportFailed)
+        null
+    }
+
+    /** Todos los discos de la Wishlist en el orden elegido, sin el filtro del buscador (RF-15). */
+    private suspend fun exportRecords(): List<PdfRecord> {
+        val entries = repository.observeList(CollectionList.WISHLIST).first()
+        val barcodes = entries.associate { it.release.id to it.release.storedBarcodes(json) }
+        return entries.map { it.toItem(json) }.sortedFor(sort.value).map { item ->
+            PdfRecord(
+                title = item.title,
+                artist = item.artist,
+                year = item.year,
+                ean = WishlistPdf.ean(barcodes[item.releaseId].orEmpty()),
+                coverPath = item.coverPath,
+                isVarious = item.isVarious,
+            )
+        }
+    }
+
 
     /**
      * RF-09 «Lo tengo»: pasa la edición a la Biblioteca conservando su fecha de alta en la

@@ -12,6 +12,11 @@ class FakeSettings(
 ) : AppSettings {
     override val defaultSort = MutableStateFlow(sort)
     override val defaultView = MutableStateFlow(view)
+    override val coverShareNoticeAccepted = MutableStateFlow(false)
+
+    override suspend fun acceptCoverShareNotice() {
+        coverShareNoticeAccepted.value = true
+    }
 
     override suspend fun setDefaultSort(sort: CollectionSort) {
         defaultSort.value = sort

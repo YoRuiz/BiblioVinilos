@@ -95,3 +95,13 @@ fun ReleaseEntity.storedFormats(json: Json): List<ReleaseFormat> {
         emptyList()
     }
 }
+
+/** Códigos de barras guardados en la instantánea; vacío si no hay o no se pueden leer. */
+fun ReleaseEntity.storedBarcodes(json: Json): List<String> {
+    val stored = barcodesJson ?: return emptyList()
+    return try {
+        json.decodeFromString(ListSerializer(String.serializer()), stored)
+    } catch (@Suppress("SwallowedException") e: IllegalArgumentException) {
+        emptyList()
+    }
+}

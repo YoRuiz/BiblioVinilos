@@ -12,6 +12,11 @@ interface AppSettings {
     /** Vista con la que se abren; estantería si no se ha elegido. */
     val defaultView: Flow<CollectionView>
 
+    /** Ya se ha aceptado el aviso de uso personal de las carátulas al compartir el PDF (RF-15). */
+    val coverShareNoticeAccepted: Flow<Boolean>
+
+    suspend fun acceptCoverShareNotice()
+
     suspend fun setDefaultSort(sort: CollectionSort)
 
     suspend fun setDefaultView(view: CollectionView)

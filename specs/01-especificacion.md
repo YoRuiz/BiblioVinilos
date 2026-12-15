@@ -2,7 +2,7 @@
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
 > Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
-> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo; RF-07: la barra inferior vuelve a la lista; RF-08: borrar desde la ficha; RF-10: varios discos en el visor; RF-13: Ajustes concretado.
+> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo; RF-07: la barra inferior vuelve a la lista; RF-08: borrar desde la ficha; RF-10: varios discos en el visor; RF-13: Ajustes concretado; RF-15: exportar la Wishlist a PDF.
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
 
@@ -292,6 +292,55 @@ Escenario: Discogs rechaza el token guardado
   Y mi Biblioteca y mi Wishlist siguen disponibles
 ```
 
+### RF-15 · Exportar la Wishlist a PDF
+Para llevar la lista a una tienda o tenerla a mano fuera de la app.
+
+- Botón **«Exportar PDF»** en la cabecera de la Wishlist; solo aparece si tiene algún disco.
+- Salen **todos** los discos de la Wishlist, en el orden elegido en ese momento (Artista, Año o Título), aunque haya texto en el filtro.
+- Cada disco: la carátula y, a su lado, sus datos: «Título – Artista», el año y «EAN: código».
+  - Sin carátula guardada se dibuja la etiqueta genérica con artista y título, como en el visor (RF-10).
+  - Sin año o sin código, esa línea no aparece. Con varios códigos sale el primero válido; un UPC-A de 12 cifras se escribe como EAN-13 con un 0 delante.
+- Disposición, a elegir al exportar:
+  - **Lista:** todas las carátulas a la izquierda.
+  - **Alterna:** la primera a la izquierda, la siguiente a la derecha, y así sucesivamente.
+- Página A4. Arriba: «Mi wishlist», la fecha y el número de discos. Abajo: número de página y «Data provided by Discogs» (ADR-005).
+- Al terminar se elige:
+  - **Guardar:** en la carpeta Descargas del móvil, como `wishlist-AAAA-MM-DD.pdf` (si ya existe, Android le añade un número).
+  - **Compartir:** abre el menú de Android para mandarlo a cualquier app que admita PDF.
+- La primera vez que se comparte, la app avisa de que las carátulas de Discogs son solo para uso personal (ADR-008); tras aceptarlo no vuelve a avisar.
+- Más adelante se podrá elegir un fondo para el PDF (ver ideas en 04).
+
+```gherkin
+Escenario: Exportar en lista
+  Dado que mi Wishlist tiene 3 discos ordenados por título
+  Cuando exporto el PDF en modo "Lista"
+  Entonces el PDF tiene los 3 discos en ese orden
+  Y todas las carátulas están a la izquierda con sus datos a la derecha
+
+Escenario: Exportar alterna
+  Dado que mi Wishlist tiene 3 discos
+  Cuando exporto el PDF en modo "Alterna"
+  Entonces la carátula del 1.º y del 3.º están a la izquierda y la del 2.º a la derecha
+
+Escenario: Disco sin carátula ni código
+  Dado un disco de la Wishlist sin carátula guardada ni código de barras
+  Cuando exporto el PDF
+  Entonces sale con la etiqueta genérica y sin la línea "EAN"
+
+Escenario: Guardar en el móvil
+  Cuando exporto el PDF y pulso "Guardar"
+  Entonces se guarda en Descargas y se me indica su nombre
+
+Escenario: Compartir
+  Cuando exporto el PDF y pulso "Compartir"
+  Entonces la primera vez se me avisa del uso personal de las carátulas
+  Y después se abre el menú de Android para elegir la app
+
+Escenario: Wishlist vacía
+  Dado que mi Wishlist no tiene discos
+  Entonces no aparece "Exportar PDF"
+```
+
 ## 4. Requisitos no funcionales
 
 | ID | Requisito |
@@ -340,7 +389,7 @@ Paleta de partida (ajustable):
 
 - Usuarios, cuentas, login (C-01, permanente).
 - iOS (C-02, permanente).
-- Integración con la cuenta de Discogs del usuario: no se importa, exporta ni sincroniza colección ni wantlist. Discogs solo se usa como catálogo para obtener los datos de cada edición (P-12).
+- Integración con la cuenta de Discogs del usuario: no se importa, exporta ni sincroniza colección ni wantlist (exportar la Wishlist a un PDF propio, RF-15, no toca Discogs). Discogs solo se usa como catálogo para obtener los datos de cada edición (P-12).
 - Copias múltiples de una edición y Wishlist a nivel de obra (R-01, R-02).
 - Ordenación o agrupación por género o estilo (P-05).
 - Copia de seguridad (RF-12, aplazado por decisión del propietario).

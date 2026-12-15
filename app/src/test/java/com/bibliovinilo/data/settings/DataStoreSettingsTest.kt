@@ -59,4 +59,13 @@ class DataStoreSettingsTest {
         open().edit { it[stringPreferencesKey("default_sort")] = "GENRE" }
         assertEquals(CollectionSort.ARTIST, DataStoreSettings(open()).defaultSort.first())
     }
+
+    // RF-15 · Escenario: Compartir (el aviso solo la primera vez, también tras reabrir la app)
+    @Test
+    fun theShareNoticeIsRememberedOnceAccepted() = runBlocking {
+        val settings = DataStoreSettings(open())
+        assertEquals(false, settings.coverShareNoticeAccepted.first())
+        settings.acceptCoverShareNotice()
+        assertEquals(true, DataStoreSettings(open()).coverShareNoticeAccepted.first())
+    }
 }

@@ -2,6 +2,7 @@ package com.bibliovinilo.data.settings
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.bibliovinilo.domain.settings.AppSettings
@@ -23,6 +24,13 @@ class DataStoreSettings @Inject constructor(private val store: DataStore<Prefere
     override val defaultView: Flow<CollectionView> =
         store.data.map { it[VIEW].toEnum(CollectionView.SHELF) }.distinctUntilChanged()
 
+    override val coverShareNoticeAccepted: Flow<Boolean> =
+        store.data.map { it[SHARE_NOTICE] == true }.distinctUntilChanged()
+
+    override suspend fun acceptCoverShareNotice() {
+        store.edit { it[SHARE_NOTICE] = true }
+    }
+
     override suspend fun setDefaultSort(sort: CollectionSort) {
         store.edit { it[SORT] = sort.name }
     }
@@ -34,6 +42,7 @@ class DataStoreSettings @Inject constructor(private val store: DataStore<Prefere
     private companion object {
         val SORT = stringPreferencesKey("default_sort")
         val VIEW = stringPreferencesKey("default_view")
+        val SHARE_NOTICE = booleanPreferencesKey("cover_share_notice_accepted")
     }
 }
 
