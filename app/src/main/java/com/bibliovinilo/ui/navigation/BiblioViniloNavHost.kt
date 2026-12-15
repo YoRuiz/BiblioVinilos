@@ -26,14 +26,27 @@ import com.bibliovinilo.ui.scanner.ScannerScreen
 import com.bibliovinilo.ui.search.BarcodeResultsScreen
 import com.bibliovinilo.ui.collection.LibraryScreen
 import com.bibliovinilo.ui.collection.WishlistScreen
+import com.bibliovinilo.domain.TokenStatus
 import com.bibliovinilo.ui.search.SearchScreen
+import com.bibliovinilo.ui.welcome.TokenRejectedBanner
+import com.bibliovinilo.ui.welcome.TokenScreen
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.remember
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bibliovinilo.ui.search.WorkEditionsScreen
 
 
 
+/** Pantallas a pantalla completa, sin barra inferior. */
+private val FULL_SCREEN = listOf(ScannerRoute::class, WelcomeRoute::class, TokenRoute::class)
+
 @Composable
-fun BiblioViniloNavHost() {
+fun BiblioViniloNavHost(appViewModel: AppViewModel = hiltViewModel()) {
     val navController = rememberNavController()
+    val tokenStatus by appViewModel.tokenStatus.collectAsStateWithLifecycle()
+    // RF-14: sin token se empieza por la bienvenida. Se decide una vez, al crear el grafo.
+    val startDestination: Any = remember { if (tokenStatus == TokenStatus.MISSING) WelcomeRoute else LibraryRoute }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     // La pestaña marcada es la última principal visitada: la ficha abierta desde la Biblioteca
@@ -42,7 +55,7 @@ fun BiblioViniloNavHost() {
     var selectedTab by rememberSaveable { mutableStateOf(TopLevelDestination.LIBRARY) }
     TopLevelDestination.entries.firstOrNull { currentDestination?.hasRoute(it.route::class) == true }
         ?.let { if (it != selectedTab) selectedTab = it }
-    val showBottomBar = currentDestination?.hasRoute(ScannerRoute::class) != true
+    val showBottomBar = FULL_SCREEN.none { currentDestination?.hasRoute(it) == true }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -78,9 +91,24 @@ fun BiblioViniloNavHost() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = LibraryRoute,
+            startDestination = startDestination,
             modifier = Modifier.padding(innerPadding),
         ) {
+            composable<WelcomeRoute> {
+                TokenScreen(
+                    firstUse = true,
+                    onDone = {
+                        navController.navigate(LibraryRoute) { popUpTo<WelcomeRoute> { inclusive = true } }
+                    },
+                )
+            }
+            composable<TokenRoute> {
+                TokenScreen(
+                    firstUse = false,
+                    onDone = { navController.popBackStack() },
+                    onBack = { navController.popBackStack() },
+                )
+            }
             composable<LibraryRoute> {
                 LibraryScreen(onOpenRelease = { navController.navigate(ReleaseDetailRoute(it)) })
             }
@@ -88,13 +116,19 @@ fun BiblioViniloNavHost() {
                 WishlistScreen(onOpenRelease = { navController.navigate(ReleaseDetailRoute(it)) })
             }
             composable<SearchRoute> {
-                SearchScreen(
-                    onScan = { navController.navigate(ScannerRoute) },
-                    onOpenRelease = { navController.navigate(ReleaseDetailRoute(it)) },
-                    onOpenWork = { candidate ->
-                        candidate.workId?.let { navController.navigate(WorkEditionsRoute(it, candidate.title, candidate.artist)) }
-                    },
-                )
+                Column {
+                    // RF-14: Discogs ha rechazado el token guardado; la colección sigue disponible.
+                    if (tokenStatus == TokenStatus.REJECTED) {
+                        TokenRejectedBanner(onFix = { navController.navigate(TokenRoute) })
+                    }
+                    SearchScreen(
+                        onScan = { navController.navigate(ScannerRoute) },
+                        onOpenRelease = { navController.navigate(ReleaseDetailRoute(it)) },
+                        onOpenWork = { candidate ->
+                            candidate.workId?.let { navController.navigate(WorkEditionsRoute(it, candidate.title, candidate.artist)) }
+                        },
+                    )
+                }
             }
             composable<WorkEditionsRoute> {
                 WorkEditionsScreen(

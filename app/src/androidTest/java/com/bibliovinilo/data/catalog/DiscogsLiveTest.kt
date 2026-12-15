@@ -32,9 +32,9 @@ class DiscogsLiveTest {
             "Prueba en vivo desactivada (usa -e live true)",
             InstrumentationRegistry.getArguments().getString("live") == "true",
         )
-        assumeTrue("Sin token en secrets.properties", BuildConfig.DISCOGS_TOKEN.isNotBlank())
+        assumeTrue("Sin token en secrets.properties", BuildConfig.DEV_DISCOGS_TOKEN.isNotBlank())
         val json = CatalogModule.provideJson()
-        val client = HttpClientFactory.create(BuildConfig.USER_AGENT, BuildConfig.DISCOGS_TOKEN)
+        val client = HttpClientFactory.create(BuildConfig.USER_AGENT, BuildConfig.DEV_DISCOGS_TOKEN)
         provider = DiscogsCatalogProvider(CatalogModule.provideDiscogsApi(client, json), json)
     }
 

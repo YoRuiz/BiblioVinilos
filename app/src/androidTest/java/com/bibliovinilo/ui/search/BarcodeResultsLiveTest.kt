@@ -40,7 +40,7 @@ class BarcodeResultsLiveTest {
 
     @Test
     fun realBarcodeShowsTheEditionSelector() {
-        val client = HttpClientFactory.create(BuildConfig.USER_AGENT, BuildConfig.DISCOGS_TOKEN)
+        val client = HttpClientFactory.create(BuildConfig.USER_AGENT, BuildConfig.DEV_DISCOGS_TOKEN)
         val json = CatalogModule.provideJson()
         val catalog = FallbackCatalogProvider(
             DiscogsCatalogProvider(CatalogModule.provideDiscogsApi(client, json), json),

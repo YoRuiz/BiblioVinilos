@@ -59,8 +59,9 @@ interface CatalogProvider {
 
 ### 3.1 Discogs — catálogo principal
 - Mejor fuente para ediciones de vinilo y particularidades (`formats[].descriptions`, `formats[].text` para colores, `identifiers` para matriz, `images` con portada y etiquetas).
-- **Toda petición va autenticada** con el token personal del propietario: cabecera `Authorization: Discogs token=<DISCOGS_TOKEN>` (nunca en la URL).
-- El token se lee de `secrets.properties` → `BuildConfig.DISCOGS_TOKEN` mediante el *Secrets Gradle Plugin*. `secrets.properties` está en `.gitignore`; `secrets.defaults.properties` (versionado) lleva valores vacíos para que el proyecto compile sin él.
+- **Toda petición va autenticada** con el token personal de quien usa la app (RF-14, ADR-006): cabecera `Authorization: Discogs token=<token>` (nunca en la URL).
+- El token lo introduce cada persona en la bienvenida y se guarda cifrado en el dispositivo (§3.4). El APK final no lleva ninguno.
+- Solo en la versión de depuración: `secrets.properties` → `BuildConfig.DEV_DISCOGS_TOKEN` propone un token relleno y lo usan los tests en vivo. En *release* ese campo está vacío. `secrets.properties` está en `.gitignore`; `secrets.defaults.properties` (versionado) lleva valores vacíos para que el proyecto compile sin él.
 - Límite: **60 peticiones/minuto** → interceptor de OkHttp con limitador local y reintento con espera ante 429.
 - **User-Agent obligatorio e identificativo**, p. ej. `BiblioVinilo/1.0 +contacto` (también en `secrets.properties`).
 - Las URLs de imagen vienen **firmadas**: usarlas tal cual; descargar y guardar la imagen localmente al añadir el disco (RNF-10).
@@ -78,9 +79,12 @@ RF-11 queda fuera de v1 (el tier Personal de la API exige Spotify Premium al pro
 - Después, API de Spotify si se dispone de Premium.
 - Se implementará como un nuevo adaptador `SpotifyLinkResolver` + una migración que añada `spotify_url`, `spotify_kind` y `spotify_checked_at` a `release`.
 
-### 3.4 Seguridad del token
-- El token queda dentro del APK. Es aceptable porque la app es de uso exclusivamente personal y el APK no se comparte (C-03, P-07 resuelta).
-- El token se compartió por chat al definir el proyecto: conviene **regenerarlo** en Discogs (Ajustes → Desarrolladores) antes de usar la app de forma definitiva y actualizar `secrets.properties`.
+### 3.4 Seguridad del token (ADR-006)
+- Cada persona introduce su token en la bienvenida (RF-14). Antes de guardarlo se comprueba con una búsqueda ligera en el catálogo: 200 → válido; 401 → no válido; sin respuesta → falta conexión.
+- Se guarda cifrado con AES-GCM y una clave del Android Keystore (no exportable) en unas `SharedPreferences` propias. Si no se puede descifrar (otra instalación, copia restaurada en otro móvil), se pide de nuevo.
+- El interceptor de Discogs lee el token guardado en cada petición y solo lo envía a `api.discogs.com`. Si la API responde 401 con ese token, se marca como rechazado y Buscar pide uno nuevo; la colección no se bloquea (P-03).
+- El token nunca se registra en logs ni aparece en URLs o mensajes de error.
+- El token del propietario se compartió por chat al definir el proyecto: conviene **regenerarlo** en Discogs (Ajustes → Desarrolladores) y actualizar `secrets.properties`.
 
 ## 4. Modelo de datos (Room)
 

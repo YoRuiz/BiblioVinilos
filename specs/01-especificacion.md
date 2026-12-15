@@ -2,6 +2,7 @@
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
 > Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
+> Revisión 2026-12-15: RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos.
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
 
@@ -169,7 +170,47 @@ Definición (cuando se retome):
 
 ### RF-13 · Ajustes
 - Ordenación y vista por defecto.
+- Cambiar el token de Discogs (RF-14).
 - Acerca de: versión, fuentes de datos y atribuciones requeridas.
+
+### RF-14 · Token de Discogs de cada usuario
+Cada persona que usa la app pone su propio token personal de Discogs (ADR-006).
+
+- En el primer uso, una pantalla de bienvenida explica para qué sirve el token y cómo obtenerlo, paso a paso:
+  1. Entrar en discogs.com con tu cuenta (o crear una gratis).
+  2. Ir a Ajustes → Desarrolladores (enlace directo desde la app).
+  3. Pulsar «Generate new token» y copiarlo.
+  4. Pegarlo en la app.
+- El token es **obligatorio**: no se entra en la app hasta que Discogs confirma que es válido.
+- Se guarda cifrado solo en ese móvil y solo se envía a Discogs.
+- Si Discogs lo rechaza más tarde, la colección sigue disponible y Buscar avisa y permite poner uno nuevo.
+
+```gherkin
+Escenario: Primer uso con un token válido
+  Dado que abro la app por primera vez
+  Cuando pego mi token de Discogs y pulso "Empezar"
+  Y Discogs lo acepta
+  Entonces se guarda y entro en mi Biblioteca
+  Y la próxima vez que abra la app no se me vuelve a pedir
+
+Escenario: Token incorrecto
+  Dado que estoy en la bienvenida
+  Cuando pego un token que Discogs rechaza
+  Entonces se me indica que el token no es válido
+  Y sigo en la bienvenida
+
+Escenario: Sin conexión en el primer uso
+  Dado que estoy en la bienvenida sin conexión
+  Cuando pulso "Empezar"
+  Entonces se me indica que hace falta conexión para comprobar el token
+  Y no se guarda
+
+Escenario: Discogs rechaza el token guardado
+  Dado que Discogs ya no acepta mi token
+  Cuando busco un disco
+  Entonces Buscar me avisa y me deja poner un token nuevo
+  Y mi Biblioteca y mi Wishlist siguen disponibles
+```
 
 ## 4. Requisitos no funcionales
 

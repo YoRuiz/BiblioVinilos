@@ -38,7 +38,7 @@ class SearchLiveTest {
     @Before
     fun setUp() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("live") == "true")
-        val client = HttpClientFactory.create(BuildConfig.USER_AGENT, BuildConfig.DISCOGS_TOKEN)
+        val client = HttpClientFactory.create(BuildConfig.USER_AGENT, BuildConfig.DEV_DISCOGS_TOKEN)
         val json = CatalogModule.provideJson()
         catalog = FallbackCatalogProvider(
             DiscogsCatalogProvider(CatalogModule.provideDiscogsApi(client, json), json),

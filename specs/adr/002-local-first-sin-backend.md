@@ -15,4 +15,4 @@ No hay usuarios ni cuentas (C-01) y la app es de uso exclusivamente personal (P-
 ## Consecuencias
 - La colección funciona sin conexión (RNF-01).
 - Sin copia de seguridad (RF-12 aplazado): perder el móvil implica perder la colección (riesgo aceptado, P-02).
-- El token es extraíble del APK; aceptable porque el APK no se comparte (C-03).
+- El token es extraíble del APK; aceptable porque el APK no se comparte (C-03). **Sustituido por ADR-006 (2026-12-15):** el APK ya no lleva token; cada persona pone el suyo.

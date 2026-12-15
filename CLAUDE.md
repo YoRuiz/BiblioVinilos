@@ -29,6 +29,6 @@ Este proyecto se desarrolla con **Spec-Driven Development (SDD)**. La especifica
 
 - Idioma del código: inglés. Idioma de la UI, specs, commits y ADR: español.
 - Kotlin idiomático; nada de `!!` salvo justificación en comentario.
-- Secretos SOLO en `secrets.properties` (ignorado por git), expuestos vía `BuildConfig`. Nunca escribas el token en código, specs, logs ni URLs (va en la cabecera `Authorization`).
+- Secretos SOLO en `secrets.properties` (ignorado por git). El token de Discogs de `secrets.properties` es solo de desarrollo (`BuildConfig.DEV_DISCOGS_TOKEN`, vacío en *release*); en la app cada persona pone el suyo, guardado cifrado (ADR-006). Nunca escribas un token en código, specs, logs ni URLs (va en la cabecera `Authorization`).
 - Comprueba que `secrets.properties`, `local.properties` y cualquier keystore siguen en `.gitignore` antes de hacer commit.
 - Commits: `tipo(ámbito): descripción` — ej. `feat(scanner): lectura EAN-13 [RF-01]`.

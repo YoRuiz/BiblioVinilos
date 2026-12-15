@@ -79,6 +79,43 @@ class HttpClientTest {
         assertNull(server.takeRequest().headers["Authorization"])
     }
 
+    // RF-14 · Escenario: Discogs rechaza el token guardado
+    @Test
+    fun `a 401 to the stored token is reported`() {
+        val rejected = mutableListOf<String>()
+        val client = OkHttpClient.Builder()
+            .addInterceptor(DiscogsAuthInterceptor({ token }, apiHost = "localhost", onRejected = { rejected += it }))
+            .build()
+        server.enqueue(MockResponse.Builder().code(401).build())
+        server.enqueue(ok())
+        assertEquals(401, get(client))
+        assertEquals(200, get(client))
+        assertEquals(listOf(token), rejected)
+    }
+
+    @Test
+    fun `a request with its own token keeps it`() {
+        val client = OkHttpClient.Builder().addInterceptor(DiscogsAuthInterceptor({ token }, apiHost = "localhost")).build()
+        server.enqueue(MockResponse.Builder().code(401).build())
+        val request = Request.Builder().url(server.url("/database/search?q=x"))
+            .header("Authorization", "Discogs token=nuevo").build()
+        client.newCall(request).execute().close()
+        assertEquals("Discogs token=nuevo", server.takeRequest().headers["Authorization"])
+    }
+
+    @Test
+    fun `the stored token is read on every request`() {
+        var stored: String? = null
+        val client = OkHttpClient.Builder().addInterceptor(DiscogsAuthInterceptor({ stored }, apiHost = "localhost")).build()
+        server.enqueue(ok())
+        server.enqueue(ok())
+        get(client)
+        stored = token
+        get(client)
+        assertNull(server.takeRequest().headers["Authorization"])
+        assertEquals("Discogs token=$token", server.takeRequest().headers["Authorization"])
+    }
+
     @Test
     fun `token does not leak through toString`() {
         assertFalse(DiscogsAuthInterceptor(token).toString().contains(token))

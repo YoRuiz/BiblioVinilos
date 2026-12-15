@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -7,6 +9,14 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.secrets)
 }
+
+/**
+ * ADR-006: el token de Discogs de secrets.properties es solo de desarrollo. Se lee aquí para
+ * meterlo únicamente en la versión de depuración; el Secrets Gradle Plugin lo ignora.
+ */
+val devDiscogsToken: String = rootProject.file("secrets.properties").takeIf { it.exists() }?.let { file ->
+    Properties().apply { file.inputStream().use { load(it) } }.getProperty("DISCOGS_TOKEN")
+}.orEmpty().trim()
 
 android {
     namespace = "com.bibliovinilo"
@@ -28,8 +38,12 @@ android {
             // Convive con la versión de uso instalada (plan técnico §7).
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // Propuesto en la bienvenida y usado por los tests en vivo (ADR-006).
+            buildConfigField("String", "DEV_DISCOGS_TOKEN", "\"$devDiscogsToken\"")
         }
         release {
+            // El APK que se reparte nunca lleva token (P-08, ADR-006).
+            buildConfigField("String", "DEV_DISCOGS_TOKEN", "\"\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -66,6 +80,8 @@ secrets {
     // T-01 / P-08: secrets.properties (ignorado) con valores por defecto versionados.
     propertiesFileName = "secrets.properties"
     defaultPropertiesFileName = "secrets.defaults.properties"
+    // Solo de desarrollo: va como DEV_DISCOGS_TOKEN y únicamente en depuración (arriba).
+    ignoreList.add("DISCOGS_TOKEN")
 }
 
 dependencies {
@@ -117,3 +133,18 @@ dependencies {
     androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.kotlinx.coroutines.test)
 }
+
+/** ADR-006 / P-08: el APK que se reparte no lleva ningún token. Nunca imprime el valor. */
+val verifyReleaseWithoutToken by tasks.registering {
+    description = "Comprueba que el BuildConfig de release no lleva token de Discogs (ADR-006)."
+    dependsOn("generateReleaseBuildConfig")
+    val generated = layout.buildDirectory.dir("generated/source/buildConfig/release")
+    doLast {
+        val buildConfig = generated.get().asFile.walk().first { it.name == "BuildConfig.java" }
+        val tokenLines = buildConfig.readLines().filter { "DISCOGS_TOKEN" in it }
+        check(tokenLines.size == 1 && tokenLines.single().trim().endsWith("DEV_DISCOGS_TOKEN = \"\";")) {
+            "El BuildConfig de release lleva un token de Discogs"
+        }
+    }
+}
+tasks.named("check") { dependsOn(verifyReleaseWithoutToken) }

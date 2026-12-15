@@ -133,4 +133,28 @@
     <string name="scanner_manual_search">Buscar a mano</string>
     <string name="scanner_no_camera_title">Este dispositivo no tiene cámara</string>
     <string name="scanner_no_camera_body">Puedes buscar tus discos por artista, título o número de catálogo.</string>
+    <!-- RF-14 · token de Discogs -->
+    <string name="token_welcome_title">Antes de empezar</string>
+    <string name="token_welcome_intro">BiblioVinilo busca los datos y las portadas de tus discos en Discogs. Para ello necesita tu token personal de Discogs: es gratis y se consigue en un minuto.</string>
+    <string name="token_change_title">Tu token de Discogs</string>
+    <string name="token_change_intro">Discogs ya no acepta el token guardado, quizá porque lo has regenerado. Pon el nuevo para volver a buscar discos. Tu colección no cambia.</string>
+    <string name="token_step_1">Entra en discogs.com con tu cuenta, o crea una gratis.</string>
+    <string name="token_step_2">Ve a Ajustes → Desarrolladores (Settings → Developers).</string>
+    <string name="token_step_3">Pulsa «Generate new token» y copia el token.</string>
+    <string name="token_step_4">Pégalo aquí debajo.</string>
+    <string name="token_step_number">Paso %1$d: %2$s</string>
+    <string name="token_open_discogs">Abrir Discogs → Desarrolladores</string>
+    <string name="token_field">Token de Discogs</string>
+    <string name="token_show">Mostrar el token</string>
+    <string name="token_hide">Ocultar el token</string>
+    <string name="token_start">Empezar</string>
+    <string name="token_save">Guardar</string>
+    <string name="token_back">Volver</string>
+    <string name="token_checking">Comprobando con Discogs…</string>
+    <string name="token_error_invalid">Discogs no reconoce este token. Cópialo de nuevo desde Ajustes → Desarrolladores.</string>
+    <string name="token_error_offline">Hace falta conexión para comprobar el token. Inténtalo de nuevo cuando tengas internet.</string>
+    <string name="token_error_unavailable">Discogs no responde ahora mismo. Inténtalo de nuevo en un rato.</string>
+    <string name="token_privacy">El token se guarda cifrado solo en este móvil y solo se envía a Discogs.</string>
+    <string name="token_rejected">Discogs ya no acepta tu token. Tu colección sigue aquí, pero para buscar discos hace falta uno nuevo.</string>
+    <string name="token_rejected_fix">Cambiar token</string>
 </resources>

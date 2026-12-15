@@ -12,8 +12,8 @@ class SecretsConfigTest {
     }
 
     @Test
-    fun `discogs token field exists`() {
+    fun `the development token field exists in debug`() {
         // Solo se comprueba que el campo existe; su valor nunca se imprime (CLAUDE.md).
-        assertNotNull(BuildConfig.DISCOGS_TOKEN)
+        assertNotNull(BuildConfig.DEV_DISCOGS_TOKEN)
     }
 }

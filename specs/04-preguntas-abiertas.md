@@ -18,8 +18,8 @@
 | P-04 | Biblioteca/Wishlist y ediciones | **Ambas listas trabajan con ediciones concretas y admiten cualquier edición** (R-02). Una edición está como mucho en una lista (R-03). Ediciones distintas del mismo álbum son independientes (R-04). | 2026-12-14 |
 | P-05 | Ordenar por género/estilo | **Eliminado.** Solo se ordena por artista, por año o alfabéticamente por título. | 2026-12-14 |
 | P-06 | Copia de seguridad | **Nada por ahora.** RF-12 aplazado; riesgo de pérdida de datos aceptado. | 2026-12-14 |
-| P-07 | ¿Compartir la app? | **Nunca: uso exclusivamente personal.** Se mantiene el token dentro del APK sin proxy. | 2026-12-14 |
-| P-08 | ¿Cuenta y token de Discogs? | **Sí.** Token personal en `secrets.properties` (no versionado). Recomendación: regenerarlo antes del uso definitivo, porque se ha compartido por chat. | 2026-12-14 |
+| P-07 | ¿Compartir la app? | **Nunca: uso exclusivamente personal.** Se mantiene el token dentro del APK sin proxy. **Revisada el 2026-12-15:** el APK se pasa directamente a amigos (nunca por store) y cada persona pone su propio token (RF-14, ADR-006). | 2026-12-14 |
+| P-08 | ¿Cuenta y token de Discogs? | **Sí.** Token personal en `secrets.properties` (no versionado). Recomendación: regenerarlo antes del uso definitivo, porque se ha compartido por chat. **Revisada el 2026-12-15:** ese token queda solo para desarrollo; en la app cada persona pone el suyo (ADR-006). | 2026-12-14 |
 | P-09 | ¿Spotify Premium? | **No.** RF-11 aplazado; tareas T-S1…T-S3 en espera. | 2026-12-14 |
 | P-10 | Logo e identidad visual | **Placeholders por ahora. Estilo escandinavo pop/optimista; la biblioteca se inspira en la imagen de referencia** (`specs/design/referencia-biblioteca.png`). Detalle en especificación §5. | 2026-12-14 |
 | P-11 | Idiomas | **Solo español.** | 2026-12-14 |

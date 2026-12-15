@@ -31,6 +31,14 @@ data class WorkEditionsRoute(val workId: String, val title: String, val artist: 
 @Serializable
 data class ReleaseDetailRoute(val externalId: String)
 
+/** Bienvenida del primer uso: pide el token de Discogs (RF-14). Sin barra inferior. */
+@Serializable
+data object WelcomeRoute
+
+/** Cambiar el token cuando Discogs lo rechaza (RF-14). Sin barra inferior. */
+@Serializable
+data object TokenRoute
+
 /** Escáner a pantalla completa, sin barra inferior (RF-01). */
 @Serializable
 data object ScannerRoute
