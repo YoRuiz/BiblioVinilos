@@ -168,6 +168,7 @@ Reglas de dominio (módulo `domain`, Kotlin puro, con tests unitarios):
 ## 7. Distribución (sin store)
 - **APK firmado** de *release* con un *keystore* propio, instalado por USB (`adb install -r`) o copiando el APK al móvil.
 - El *keystore* y sus contraseñas se guardan **fuera del repositorio** y con copia de seguridad: si se pierde, no se pueden instalar actualizaciones sin desinstalar, y desinstalar borra la colección (P-02).
+- Dónde (T-03, decidido el 2026-12-15): `C:\Users\Ruiz\Claves\BiblioVinilos\bibliovinilos.jks`, alias `bibliovinilos`, PKCS12. La contraseña no se guarda en ningún archivo: `scripts/release.ps1` la pide, la pasa a Gradle solo por las variables de entorno `BIBLIOVINILOS_KEYSTORE` y `BIBLIOVINILOS_KEYSTORE_PASSWORD` durante esa compilación (sin demonio ni cachés de Gradle, que podrían guardar la configuración de firma en disco) y verifica la firma con `apksigner`. Sin esas variables, el *release* sale sin firmar.
 - *Build types:* `debug` (con sufijo `.debug` en el applicationId para convivir con la versión de uso) y `release` (R8 activado).
 
 ## 8. Estrategia de pruebas

@@ -18,6 +18,14 @@ val devDiscogsToken: String = rootProject.file("secrets.properties").takeIf { it
     Properties().apply { file.inputStream().use { load(it) } }.getProperty("DISCOGS_TOKEN")
 }.orEmpty().trim()
 
+/**
+ * T-03: firma de release. La clave vive fuera del repositorio (plan técnico §7) y su contraseña no
+ * se guarda en ningún archivo: la pide scripts/release.ps1 y llega solo por variables de entorno
+ * durante esa compilación. Sin ellas el APK de release sale sin firmar: compila, pero no se instala.
+ */
+val releaseKeystore: String? = providers.environmentVariable("BIBLIOVINILOS_KEYSTORE").orNull
+val releaseKeystorePassword: String? = providers.environmentVariable("BIBLIOVINILOS_KEYSTORE_PASSWORD").orNull
+
 android {
     namespace = "com.bibliovinilo"
     compileSdk {
@@ -33,6 +41,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseKeystore != null && releaseKeystorePassword != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = releaseKeystorePassword
+                keyAlias = "bibliovinilos"
+                // PKCS12 (lo que crea keytool): la clave usa la misma contraseña que el almacén.
+                keyPassword = releaseKeystorePassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Convive con la versión de uso instalada (plan técnico §7).
@@ -44,6 +64,7 @@ android {
         release {
             // El APK que se reparte nunca lleva token (P-08, ADR-006).
             buildConfigField("String", "DEV_DISCOGS_TOKEN", "\"\"")
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
