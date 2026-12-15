@@ -135,6 +135,18 @@ class CollectionStateTest {
         assertEquals("Claves únicas para la lista", 2, all.shelves(4).map { it.key }.toSet().size)
     }
 
+    // T-51 / RNF-02: ordenar, agrupar y filtrar 500 discos es inmediato (margen sobre 100–200).
+    @Test
+    fun `five hundred records are sorted grouped and filtered quickly`() = runTest {
+        val many = (1..500).map { n -> entry("$n", "Artista ${n % 50}", "Disco $n", 1960 + n % 64).toItem(json) }
+        val start = System.nanoTime()
+        CollectionSort.entries.forEach { sort -> state(sort, all = many) }
+        val filtered = state(CollectionSort.ARTIST, query = "artista 7", all = many) as CollectionState.Loaded
+        val millis = (System.nanoTime() - start) / 1_000_000
+        assertEquals(500, filtered.total)
+        assertTrue("Tardó $millis ms", millis < 1_000)
+    }
+
     @Test
     fun `items carry the stored vinyl colour or black`() {
         val red = entry("9", "Artista", "Rojo", 2020).let {

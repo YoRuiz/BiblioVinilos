@@ -176,7 +176,7 @@ Definición (cuando se retome):
 | ID | Requisito |
 |----|-----------|
 | RNF-01 | La colección se consulta y ordena sin conexión. Búsqueda y escaneo de discos nuevos requieren conexión. |
-| RNF-02 | Listados fluidos con 2.000 discos en dispositivos de gama media (desplazamiento a 60 fps). |
+| RNF-02 | Listados fluidos con el tamaño de colección previsto: 100–200 discos (se prueba con 500 de margen). |
 | RNF-03 | Ficha de un disco guardado abre en < 500 ms. Búsqueda online responde en < 3 s en condiciones normales. |
 | RNF-04 | Visor 3D a ≥ 30 fps en gama media; nunca bloquea la ficha. |
 | RNF-05 | Respetar límites de las APIs (cola de peticiones con reintentos y espera ante errores 429). |
