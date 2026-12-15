@@ -157,4 +157,9 @@
     <string name="token_privacy">El token se guarda cifrado solo en este móvil y solo se envía a Discogs.</string>
     <string name="token_rejected">Discogs ya no acepta tu token. Tu colección sigue aquí, pero para buscar discos hace falta uno nuevo.</string>
     <string name="token_rejected_fix">Cambiar token</string>
+    <!-- RF-10 · visor 3D -->
+    <string name="viewer_open">Ver en 3D</string>
+    <string name="viewer_hint">Arrastra para girar · pellizca para ampliar</string>
+    <string name="viewer_description">Vista 3D de %1$s, de %2$s: la funda y el vinilo</string>
+    <string name="viewer_not_saved">Este disco ya no está en tu colección.</string>
 </resources>

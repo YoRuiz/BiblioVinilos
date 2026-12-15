@@ -2,7 +2,7 @@
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
 > Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
-> Revisión 2026-12-15: RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos.
+> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos.
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
 
@@ -141,13 +141,36 @@ Escenario: Lo he comprado
 ```
 
 ### RF-10 · Visor 3D del disco
-Al seleccionar un disco de la Biblioteca o la Wishlist:
+En la ficha de un disco guardado en la Biblioteca o la Wishlist, el botón **«Ver en 3D»** (sobre la portada) abre el visor a pantalla completa; se vuelve a la ficha con atrás. Las ediciones que no están en ninguna lista no lo muestran. El visor usa los datos y la portada guardados en el móvil, así que funciona sin conexión.
 
 - Escena 3D con la **funda** (portada como textura) y el **vinilo** (disco con surcos y etiqueta central).
 - El vinilo refleja sus particularidades cuando se conozcan: **color** (negro por defecto, color/transparente/marmoleado si la edición lo indica), picture disc (la imagen como textura del disco).
 - Etiqueta central: imagen de la etiqueta si el catálogo la proporciona; si no, recorte de la portada o etiqueta genérica con artista y título.
 - Interacción: girar con el dedo, zoom con pellizco, animación de sacar el vinilo de la funda, giro del disco.
 - Si el dispositivo no soporta la escena 3D, mostrar portada en 2D sin bloquear la ficha.
+
+```gherkin
+Escenario: Ver un disco guardado en 3D
+  Dado un disco de mi Biblioteca
+  Cuando abro su ficha y pulso "Ver en 3D"
+  Entonces veo la funda con su portada y el vinilo con su color
+  Y puedo girarlo arrastrando y ampliarlo pellizcando
+  Y con atrás vuelvo a la ficha
+
+Escenario: Edición sin guardar
+  Dada la ficha de una edición que no está en ninguna lista
+  Entonces no aparece "Ver en 3D"
+
+Escenario: Sin conexión
+  Dado un disco de mi Wishlist y el móvil sin conexión
+  Cuando abro su visor 3D
+  Entonces veo su portada, guardada en el móvil
+
+Escenario: Disco sin portada
+  Dado un disco guardado sin portada
+  Cuando abro su visor 3D
+  Entonces la etiqueta central muestra el artista y el título
+```
 
 ### RF-11 · Enlace a Spotify — ⏸️ APLAZADO (fuera de v1)
 > Motivo: el tier Personal de la API de Spotify exige que el propietario de la app tenga Spotify Premium, y no se dispone de él. Se conserva la definición para retomarla más adelante. No implementar.

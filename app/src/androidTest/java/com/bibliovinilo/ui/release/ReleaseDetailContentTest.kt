@@ -49,8 +49,24 @@ class ReleaseDetailContentTest {
                 saving = saving,
                 onAddToLibrary = { pressed += "library" },
                 onAddToWishlist = { pressed += "wishlist" },
+                onView3d = { pressed += "3d" },
             )
         }
+    }
+
+    // RF-10 · Escenario: Ver un disco guardado en 3D (el botón de la ficha)
+    @Test
+    fun aSavedRecordOffersTheThreeDViewer() {
+        show(status = ListStatus.LIBRARY)
+        compose.onNodeWithText("Ver en 3D").performClick()
+        assertEquals(listOf("3d"), pressed)
+    }
+
+    // RF-10 · Escenario: Edición sin guardar
+    @Test
+    fun anUnsavedRecordHasNoThreeDViewer() {
+        show(status = ListStatus.NONE)
+        compose.onNodeWithText("Ver en 3D").assertDoesNotExist()
     }
 
     private fun scrollTo(text: String) =

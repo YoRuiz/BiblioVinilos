@@ -42,6 +42,10 @@ class CollectionRepository @Inject constructor(
     override fun observeStatus(source: CatalogSourceId, externalId: String): Flow<ListStatus> =
         dao.observeByExternalId(CatalogSource.valueOf(source.name), externalId).map { it.toStatus() }
 
+    /** Un disco guardado (con su edición), o `null` si no está en ninguna lista (RF-10). */
+    fun observeEntry(source: CatalogSourceId, externalId: String): Flow<CollectionEntry?> =
+        dao.observeEntryByExternalId(CatalogSource.valueOf(source.name), externalId)
+
     /** RF-05. */
     suspend fun addToLibrary(releaseId: String): AddToLibraryResult = db.withTransaction {
         when (dao.getByReleaseId(releaseId)?.list) {

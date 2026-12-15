@@ -39,6 +39,10 @@ data object WelcomeRoute
 @Serializable
 data object TokenRoute
 
+/** Visor 3D de un disco guardado, a pantalla completa (RF-10). [source] es un [CatalogSourceId]. */
+@Serializable
+data class VinylViewerRoute(val source: String, val externalId: String)
+
 /** Escáner a pantalla completa, sin barra inferior (RF-01). */
 @Serializable
 data object ScannerRoute

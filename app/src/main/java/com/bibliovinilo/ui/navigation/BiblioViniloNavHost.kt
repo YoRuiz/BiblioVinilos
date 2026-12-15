@@ -30,6 +30,7 @@ import com.bibliovinilo.domain.TokenStatus
 import com.bibliovinilo.ui.search.SearchScreen
 import com.bibliovinilo.ui.welcome.TokenRejectedBanner
 import com.bibliovinilo.ui.welcome.TokenScreen
+import com.bibliovinilo.ui.viewer.VinylViewerScreen
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -39,7 +40,7 @@ import com.bibliovinilo.ui.search.WorkEditionsScreen
 
 
 /** Pantallas a pantalla completa, sin barra inferior. */
-private val FULL_SCREEN = listOf(ScannerRoute::class, WelcomeRoute::class, TokenRoute::class)
+private val FULL_SCREEN = listOf(ScannerRoute::class, WelcomeRoute::class, TokenRoute::class, VinylViewerRoute::class)
 
 @Composable
 fun BiblioViniloNavHost(appViewModel: AppViewModel = hiltViewModel()) {
@@ -170,7 +171,13 @@ fun BiblioViniloNavHost(appViewModel: AppViewModel = hiltViewModel()) {
                 )
             }
             composable<ReleaseDetailRoute> {
-                ReleaseDetailScreen(onBack = { navController.popBackStack() })
+                ReleaseDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onView3d = { source, externalId -> navController.navigate(VinylViewerRoute(source.name, externalId)) },
+                )
+            }
+            composable<VinylViewerRoute> {
+                VinylViewerScreen(onBack = { navController.popBackStack() })
             }
         }
     }

@@ -37,6 +37,7 @@ import kotlinx.serialization.json.Json
 import com.bibliovinilo.domain.catalog.VinylFinish
 import com.bibliovinilo.ui.theme.BiblioViniloTheme
 import com.bibliovinilo.ui.viewer.VinylViewer
+import com.bibliovinilo.ui.viewer.decodeScaled
 import io.github.sceneview.FrameRatePolicy
 import io.github.sceneview.RenderQuality
 import dagger.hilt.android.AndroidEntryPoint
@@ -92,6 +93,7 @@ class ViewerSpikeActivity : ComponentActivity() {
                         if (item != null) {
                             VinylViewer(
                                 cover = cover,
+                                label = cover,
                                 vinyl = item.vinyl,
                                 seed = item.seed,
                                 modifier = Modifier.fillMaxSize(),
@@ -157,11 +159,3 @@ private class FpsCounter(private val report: (Int) -> Unit) {
     }
 }
 
-/** Portada reducida a como mucho 1024 px (plan técnico §5). */
-private fun decodeScaled(path: String): Bitmap? {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeFile(path, bounds)
-    var sample = 1
-    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 1024) sample *= 2
-    return BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample })
-}

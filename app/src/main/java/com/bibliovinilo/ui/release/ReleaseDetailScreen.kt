@@ -40,6 +40,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -96,7 +97,11 @@ import com.bibliovinilo.ui.search.messageRes
 import com.bibliovinilo.ui.theme.BiblioPalette
 
 @Composable
-fun ReleaseDetailScreen(onBack: () -> Unit, viewModel: ReleaseDetailViewModel = hiltViewModel()) {
+fun ReleaseDetailScreen(
+    onBack: () -> Unit,
+    onView3d: (source: CatalogSourceId, externalId: String) -> Unit = { _, _ -> },
+    viewModel: ReleaseDetailViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
@@ -123,6 +128,7 @@ fun ReleaseDetailScreen(onBack: () -> Unit, viewModel: ReleaseDetailViewModel = 
                     saving = current.saving,
                     onAddToLibrary = viewModel::addToLibrary,
                     onAddToWishlist = viewModel::addToWishlist,
+                    onView3d = { onView3d(current.detail.source, current.detail.externalId) },
                 )
             }
         }
@@ -158,6 +164,7 @@ fun ReleaseDetailContent(
     saving: Boolean = false,
     onAddToLibrary: () -> Unit = {},
     onAddToWishlist: () -> Unit = {},
+    onView3d: () -> Unit = {},
 ) {
     val info = remember(detail) { ReleaseInfo.of(detail) }
     LazyColumn(
@@ -165,7 +172,8 @@ fun ReleaseDetailContent(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item(key = "gallery") { Gallery(detail) }
+        // RF-10: el visor 3D solo para discos guardados (usa la portada guardada en el móvil).
+        item(key = "gallery") { Gallery(detail, onView3d = onView3d.takeIf { status != ListStatus.NONE }) }
         item(key = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(detail.title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
@@ -280,7 +288,7 @@ private const val NOTES_LINES = 6
 
 /** Portada y, si hay más imágenes (contraportada, galería), se pasan deslizando. */
 @Composable
-private fun Gallery(detail: ReleaseDetail) {
+private fun Gallery(detail: ReleaseDetail, onView3d: (() -> Unit)?) {
     val images = remember(detail) { detail.images.sortedBy { if (it.type == "primary") 0 else 1 } }
     val pager = rememberPagerState { images.size.coerceAtLeast(1) }
     Box {
@@ -294,6 +302,15 @@ private fun Gallery(detail: ReleaseDetail) {
                 contentScale = if (page == 0) ContentScale.Crop else ContentScale.Fit,
                 modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.extraLarge)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            )
+        }
+        onView3d?.let { open ->
+            PillButton(
+                text = stringResource(R.string.viewer_open),
+                onClick = open,
+                style = PillButtonStyle.Tonal,
+                icon = Icons.Rounded.ViewInAr,
+                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
             )
         }
         if (images.size > 1) {

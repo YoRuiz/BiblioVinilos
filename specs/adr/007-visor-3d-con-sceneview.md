@@ -44,7 +44,7 @@ Con Performance, RNF-04 (≥ 30 fps) se cumple con mucho margen. No hubo ningún
   - Unos 7,4 MB de librerías nativas por arquitectura.
   - Unos 4 MB de *assets*: el entorno de luz `.ktx` y los materiales `.filamat`.
   - Con minSdk 31 todos los móviles compatibles son de 64 bits, así que en T-80 la versión *release* se limita a `arm64-v8a`.
-- **Aspecto:** Performance apaga el posprocesado; la portada sale más oscura y el jaspeado se aprecia menos. En T-61 hay que ajustarlo, por ejemplo con la portada sin iluminación (`createImageInstance`, colores reales) y más luz.
+- **Aspecto:** en el spike la portada salía oscura y velada y el jaspeado apenas se veía. En T-61 se vio que no era cosa de Performance (con la calidad por defecto pasaba igual): al cambiar la imagen de una textura con `setBitmap` solo cambia el nivel 0 y los mipmaps conservaban la imagen transparente inicial. Ahora se rehacen con `generateMipmaps` cada vez que cambia la imagen. La portada, además, va sin iluminación (`createImageInstance`) para que salga con sus colores reales.
 - **Toolchain:** SceneView 4.79 se compila con Kotlin 2.4.21 y pide AGP 9.4 o superior, que es lo que usamos. Actualizar SceneView puede obligar a actualizar el toolchain.
 - **Documentación:** la de SceneView mezcla las API 2.x (`Scene`, `rememberNodes`) y 4.x. La API se ha comprobado sobre el propio AAR (firmas y nombres de parámetros).
 - **Herramienta de medición:** queda la pantalla de prueba `ViewerSpikeActivity`, solo en depuración (se abre con `adb`), para medir en T-61…T-63. Se retira al cerrar la Fase 6.

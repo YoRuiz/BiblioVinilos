@@ -37,7 +37,8 @@ import io.github.sceneview.texture.ImageTexture
 import io.github.sceneview.texture.setBitmap
 
 /**
- * Visor 3D del disco (RF-10; spike T-60): funda con la portada y el vinilo asomando, con su color.
+ * Visor 3D del disco (RF-10, T-61): funda con la portada y el vinilo asomando, con su color.
+ * [label] es la imagen de la etiqueta central (la de la etiqueta, la portada o la genérica).
  * Arrastrar gira la cámara y pellizcar hace zoom (gestos por defecto de SceneView).
  *
  * Medidas en metros, como un LP: funda de 31,5 cm y vinilo de 30 cm.
@@ -45,6 +46,7 @@ import io.github.sceneview.texture.setBitmap
 @Composable
 fun VinylViewer(
     cover: Bitmap?,
+    label: Bitmap?,
     vinyl: VinylColor,
     seed: Int,
     modifier: Modifier = Modifier,
@@ -62,13 +64,12 @@ fun VinylViewer(
     DisposableEffect(textures) { onDispose { textures.destroy() } }
     val materialLoader = rememberMaterialLoader(engine)
 
-    val face = remember(cover, vinyl, seed) {
-        val image = cover?.asImageBitmap()
+    val face = remember(cover, label, vinyl, seed) {
         renderVinylFace(
             vinyl,
             seed,
-            picture = image?.takeIf { vinyl.finish == VinylFinish.PICTURE },
-            label = image,
+            picture = cover?.asImageBitmap()?.takeIf { vinyl.finish == VinylFinish.PICTURE },
+            label = label?.asImageBitmap(),
             sizePx = TEXTURE_PX,
         ).asAndroidBitmap()
     }
@@ -77,12 +78,13 @@ fun VinylViewer(
 
     // createTextureInstance(textura, opaco, metálico, rugosidad, reflectancia).
     // Sin destrucción explícita: el MaterialLoader libera las suyas al salir del visor.
+    // Poco brillo: con más reflectancia el negro salía gris claro y la etiqueta lavada (sobre todo en tema oscuro).
     val faceMaterial = remember(materialLoader) {
-        materialLoader.createTextureInstance(textures.face, false, 0f, 0.35f, 0.5f)
+        materialLoader.createTextureInstance(textures.face, false, 0f, FACE_ROUGHNESS, FACE_REFLECTANCE)
     }
-    val coverMaterial = remember(materialLoader) {
-        materialLoader.createTextureInstance(textures.cover, true, 0f, 0.8f, 0.3f)
-    }
+    // La portada sin iluminación: sale con sus colores reales también con RenderQuality.Performance,
+    // que apaga el posprocesado y oscurecía la imagen (ADR-007).
+    val coverMaterial = remember(materialLoader) { materialLoader.createImageInstance(textures.cover) }
     val sleeveMaterial = remember(materialLoader) {
         materialLoader.createColorInstance(BiblioPalette.Oak, 0f, 0.9f, 0.2f)
     }
@@ -125,9 +127,9 @@ fun VinylViewer(
             materialInstance = coverMaterial,
             position = Float3(0f, 0f, SLEEVE_DEPTH / 2 + 0.0005f),
         )
-        // Vinilo: asoma por la derecha, detrás de la funda.
+        // Vinilo: asoma por la derecha, detrás de la funda, dejando ver la etiqueta.
         Node(
-            position = Float3(SLEEVE * 0.42f, 0f, -SLEEVE_DEPTH / 2 - DISC_THICKNESS),
+            position = Float3(DISC_X, 0f, -SLEEVE_DEPTH / 2 - DISC_THICKNESS),
             apply = { disc = this },
         ) {
             CylinderNode(
@@ -161,13 +163,22 @@ private class ViewerTextures(private val engine: Engine) {
 
     fun update(face: Bitmap, cover: Bitmap) {
         if (face !== shownFace) {
-            this.face.setBitmap(engine, face)
+            this.face.replace(face)
             shownFace = face
         }
         if (cover !== shownCover) {
-            this.cover.setBitmap(engine, cover)
+            this.cover.replace(cover)
             shownCover = cover
         }
+    }
+
+    /**
+     * `setBitmap` solo cambia el nivel 0; los mipmaps (los que se usan al verla más pequeña)
+     * se rehacen aparte, o se quedan con la imagen anterior y la escena sale velada.
+     */
+    private fun Texture.replace(bitmap: Bitmap) {
+        setBitmap(engine, bitmap)
+        generateMipmaps(engine)
     }
 
     fun destroy() {
@@ -194,11 +205,18 @@ private fun plainTexture(color: Color): Bitmap =
 private const val TEXTURE_PX = VINYL_TEXTURE_PX
 
 /** Distancia de la cámara: la funda y el vinilo ocupan casi todo el ancho en vertical. */
-private const val ORBIT_RADIUS = 1.2f
-private const val TARGET_X = 0.06f
+private const val ORBIT_RADIUS = 1.35f
+
+/** El centro del conjunto funda + vinilo, para que la cámara gire a su alrededor. */
+private const val TARGET_X = 0.1f
 private const val SLEEVE = 0.315f
 private const val SLEEVE_DEPTH = 0.004f
+private const val FACE_ROUGHNESS = 0.6f
+private const val FACE_REFLECTANCE = 0.15f
 private const val DISC_RADIUS = 0.15f
+
+/** El vinilo sale lo justo para que se vea la etiqueta entera (radio 0,34 del disco). */
+private const val DISC_X = 0.2f
 private const val DISC_THICKNESS = 0.0015f
 private const val DISC_SIDES = 96
 private const val SPIN_DEGREES_PER_SECOND = 200.0 // 33⅓ rpm

@@ -50,7 +50,8 @@
 ## Fase 6 · Visor 3D
 - [x] **T-60** **Spike**: SceneView/Filament en Compose con un disco y una textura; medir fps en el móvil real. Resultado en ADR-007.
   - Hecho el 2026-12-15: `VinylViewer` (funda, portada y vinilo con su color) con SceneView 4.79.0. En un Redmi Note 14 Pro (gama media, 120 Hz): 27–36 fps con la calidad por defecto y 92–120 fps con `RenderQuality.Performance`, que queda por defecto. La cara del vinilo se dibuja con la misma función que la estantería (`drawVinylFace`). Desviaciones: el resultado va en ADR-007, porque ADR-004 ya estaba ocupado. Queda la pantalla de medición `ViewerSpikeActivity`, solo en depuración. Pendiente para T-61: con Performance la escena se ve más apagada.
-- [ ] **T-61** Escena: funda + vinilo + etiqueta, gestos de giro y zoom. [RF-10]
+- [x] **T-61** Escena: funda + vinilo + etiqueta, gestos de giro y zoom. [RF-10]
+  - Hecho el 2026-12-15. Desviación acordada: el visor no va dentro de la ficha sino en su propia pantalla, que se abre con «Ver en 3D» sobre la portada y solo en discos guardados (RF-10 actualizado). Usa los datos y la portada guardados en el móvil. Etiqueta: su imagen, si no la portada, si no una genérica con artista y título. La portada va sin iluminación (`createImageInstance`). El aspecto oscuro y velado del spike no venía de `RenderQuality.Performance`: al cambiar la imagen de una textura no se rehacían sus mipmaps (corregido; ADR-007). Medido en el Redmi Note 14 Pro: 85–104 fps al abrir y 114–120 girando, sin cierres. El brillo del disco se ha rebajado (rugosidad 0,6, reflectancia 0,15): con más brillo el negro salía gris claro en tema oscuro.
 - [ ] **T-62** Color/picture disc según particularidades; animación de sacar el disco.
 - [ ] **T-63** Carga diferida y fallback 2D. [RNF-04]
 
