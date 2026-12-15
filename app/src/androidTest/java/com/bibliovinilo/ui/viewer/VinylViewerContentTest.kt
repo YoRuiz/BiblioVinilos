@@ -43,7 +43,7 @@ class VinylViewerContentTest {
         var back = 0
         compose.setContent {
             BiblioViniloTheme {
-                VinylViewerContent(disc, onBack = { back++ }) { modifier -> Box(modifier) }
+                VinylViewerContent(disc, cover = null, label = null, supports3d = true, onBack = { back++ }) { modifier, _ -> Box(modifier) }
             }
         }
         compose.onNodeWithText("Folklore").assertIsDisplayed()
@@ -60,14 +60,67 @@ class VinylViewerContentTest {
         val cover = createBitmap(300, 300).apply { eraseColor(0xFF2F6F8F.toInt()) }
         compose.setContent {
             BiblioViniloTheme {
-                VinylViewerContent(disc, onBack = {}) { modifier ->
-                    VinylViewer(cover = cover, label = cover, vinyl = disc.vinyl, seed = disc.seed, modifier = modifier, spin = false)
+                VinylViewerContent(disc, cover = cover, label = cover, supports3d = true, onBack = {}) { modifier, onShown ->
+                    VinylViewer(
+                        cover = cover,
+                        label = cover,
+                        vinyl = disc.vinyl,
+                        seed = disc.seed,
+                        modifier = modifier,
+                        spin = false,
+                        onReady = onShown,
+                    )
                 }
             }
         }
         compose.waitForIdle()
         Thread.sleep(1_500) // unos cuantos fotogramas del motor
         compose.onNodeWithTag(VINYL_VIEWER).assertIsDisplayed()
+    }
+
+    // RF-10 · Escenario: Móvil que no puede con el 3D
+    @Test
+    fun withoutThreeDTheRecordIsShownFlatWithANotice() {
+        var viewerComposed = false
+        compose.setContent {
+            BiblioViniloTheme {
+                VinylViewerContent(disc, cover = null, label = null, supports3d = false, onBack = {}) { modifier, _ ->
+                    viewerComposed = true
+                    Box(modifier)
+                }
+            }
+        }
+        compose.onNodeWithTag(VINYL_FLAT).assertIsDisplayed()
+        compose.onNodeWithText("Tu móvil no puede mostrar el disco en 3D: aquí lo tienes en 2D.").assertIsDisplayed()
+        compose.onNodeWithText("Arrastra para girar · pellizca para ampliar").assertDoesNotExist()
+        compose.onNodeWithTag(VINYL_VIEWER).assertDoesNotExist()
+        assertEquals(false, viewerComposed)
+    }
+
+    // RNF-04: la 2D sale al instante; el 3D se crea después y la sustituye cuando ya ha pintado.
+    @Test
+    fun theFlatRecordShowsFirstAndTheSceneReplacesItOnceItHasDrawn() {
+        var onShown: () -> Unit = {}
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            BiblioViniloTheme {
+                VinylViewerContent(disc, cover = null, label = null, supports3d = true, onBack = {}) { modifier, shown ->
+                    onShown = shown
+                    Box(modifier)
+                }
+            }
+        }
+        compose.onNodeWithTag(VINYL_FLAT).assertIsDisplayed()
+        compose.onNodeWithTag(VINYL_VIEWER).assertDoesNotExist()
+
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag(VINYL_VIEWER).assertExists()
+        compose.onNodeWithTag(VINYL_FLAT).assertExists()
+
+        onShown()
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.onNodeWithTag(VINYL_FLAT).assertDoesNotExist()
     }
 
     // RF-10 · Escenario: Disco sin portada

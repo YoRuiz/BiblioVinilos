@@ -37,9 +37,10 @@ class VinylViewerViewModelTest {
     @After
     fun tearDown() = db.close()
 
-    private fun viewModel(externalId: String) = VinylViewerViewModel(
+    private fun viewModel(externalId: String, supports3d: Boolean = true) = VinylViewerViewModel(
         SavedStateHandle(mapOf("source" to "DISCOGS", "externalId" to externalId)),
         collection,
+        ViewerSupport { supports3d },
     )
 
     private suspend fun VinylViewerViewModel.settled(): ViewerState =
@@ -64,6 +65,15 @@ class VinylViewerViewModelTest {
         assertEquals("/data/covers/x.img", disc.coverPath)
         assertEquals(VinylFinish.MARBLED, disc.vinyl.finish)
         assertEquals("#8E2B1F", disc.vinyl.hex)
+    }
+
+    // RF-10 · Escenario: Móvil que no puede con el 3D
+    @Test
+    fun aPhoneWithout3dGetsTheFlatViewer() = runBlocking {
+        val id = releases.saveSnapshot(TestData.release(id = "w", externalId = "5"))
+        collection.addToLibrary(id)
+        val ready = viewModel("5", supports3d = false).settled() as ViewerState.Ready
+        assertEquals(false, ready.supports3d)
     }
 
     // RF-10 · Escenario: Edición sin guardar

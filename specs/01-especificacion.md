@@ -2,7 +2,7 @@
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
 > Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
-> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos.
+> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos.
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
 
@@ -170,6 +170,12 @@ Escenario: Disco sin portada
   Dado un disco guardado sin portada
   Cuando abro su visor 3D
   Entonces la etiqueta central muestra el artista y el título
+
+Escenario: Móvil que no puede con el 3D
+  Dado un móvil que no puede mostrar la escena 3D
+  Cuando abro el visor de un disco guardado
+  Entonces veo la funda y el vinilo en 2D
+  Y un aviso de que en este móvil no hay vista 3D
 ```
 
 ### RF-11 · Enlace a Spotify — ⏸️ APLAZADO (fuera de v1)

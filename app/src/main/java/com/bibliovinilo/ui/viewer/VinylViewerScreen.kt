@@ -17,7 +17,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,8 +45,9 @@ import com.bibliovinilo.ui.components.PillButtonStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Zona del visor, para las pruebas de pantalla. */
+/** Zona del visor 3D y del disco en 2D, para las pruebas de pantalla. */
 const val VINYL_VIEWER = "vinyl_viewer"
+const val VINYL_FLAT = "vinyl_flat"
 
 /** RF-10 / T-61: el disco guardado en 3D, a pantalla completa. */
 @Composable
@@ -59,8 +67,21 @@ fun VinylViewerScreen(onBack: () -> Unit, viewModel: VinylViewerViewModel = hilt
             val images by produceState(ViewerImages(), current.disc) {
                 value = withContext(Dispatchers.IO) { ViewerImages.load(current.disc) }
             }
-            VinylViewerContent(disc = current.disc, onBack = onBack) { modifier ->
-                VinylViewer(cover = images.cover, label = images.label, vinyl = current.disc.vinyl, seed = current.disc.seed, modifier = modifier)
+            VinylViewerContent(
+                disc = current.disc,
+                cover = images.cover,
+                label = images.label,
+                supports3d = current.supports3d,
+                onBack = onBack,
+            ) { modifier, onShown ->
+                VinylViewer(
+                    cover = images.cover,
+                    label = images.label,
+                    vinyl = current.disc.vinyl,
+                    seed = current.disc.seed,
+                    modifier = modifier,
+                    onReady = onShown,
+                )
             }
         }
     }
@@ -78,17 +99,50 @@ data class ViewerImages(val cover: Bitmap? = null, val label: Bitmap? = null) {
     }
 }
 
-/** Visor con el título y el artista encima y una pista de los gestos debajo. [viewer] dibuja la escena. */
+/**
+ * Visor con el título y el artista encima y una pista debajo. [viewer] dibuja la escena 3D y
+ * llama a `onShown` cuando ya ha pintado.
+ *
+ * Carga diferida (T-63, RNF-04): el disco sale primero en 2D, al instante; el 3D se crea un
+ * fotograma después y sustituye a la 2D con un fundido cuando pinta su primer fotograma. Si no
+ * llega a pintar, la 2D se queda; si el móvil no puede con el 3D ([supports3d] falso), solo hay 2D.
+ */
 @Composable
 fun VinylViewerContent(
     disc: ViewerDisc,
+    cover: Bitmap?,
+    label: Bitmap?,
+    supports3d: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewer: @Composable (Modifier) -> Unit,
+    viewer: @Composable (modifier: Modifier, onShown: () -> Unit) -> Unit,
 ) {
     val description = stringResource(R.string.viewer_description, disc.title, disc.artist)
-    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        viewer(Modifier.fillMaxSize().testTag(VINYL_VIEWER).semantics { contentDescription = description })
+    var started by remember { mutableStateOf(false) }
+    var shown by remember { mutableStateOf(false) }
+    if (supports3d) {
+        LaunchedEffect(Unit) {
+            withFrameNanos { }
+            started = true
+        }
+    }
+    // Con 3D, la 2D tiene el vinilo dentro, como empieza la escena; sin 3D, la 2D lo saca ella.
+    val flatPullOut = rememberPullOut(key = disc.vinyl to disc.seed)
+    val viewerAlpha by animateFloatAsState(if (shown) 1f else 0f, label = "viewer")
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).semantics { contentDescription = description }) {
+        if (viewerAlpha < 1f) {
+            VinylFlat(
+                cover,
+                label,
+                disc.vinyl,
+                disc.seed,
+                pulledOut = if (supports3d) 0f else flatPullOut.value,
+                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 1f - viewerAlpha }.testTag(VINYL_FLAT),
+            )
+        }
+        if (started) {
+            viewer(Modifier.fillMaxSize().graphicsLayer { alpha = viewerAlpha }.testTag(VINYL_VIEWER)) { shown = true }
+        }
         Row(
             Modifier.fillMaxWidth().padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -114,7 +168,7 @@ fun VinylViewerContent(
             }
         }
         Text(
-            stringResource(R.string.viewer_hint),
+            stringResource(if (supports3d) R.string.viewer_hint else R.string.viewer_2d_only),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

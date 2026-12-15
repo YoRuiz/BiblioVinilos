@@ -7,7 +7,9 @@ import com.bibliovinilo.data.repository.CollectionRepository
 import com.bibliovinilo.domain.catalog.CatalogSourceId
 import com.bibliovinilo.domain.catalog.VinylColor
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -29,7 +31,8 @@ sealed interface ViewerState {
     /** El disco ya no está en ninguna lista (p. ej. se borró): no hay nada que mostrar. */
     data object NotSaved : ViewerState
 
-    data class Ready(val disc: ViewerDisc) : ViewerState
+    /** [supports3d]: si es `false`, el disco se ve solo en 2D (RF-10, RNF-04). */
+    data class Ready(val disc: ViewerDisc, val supports3d: Boolean) : ViewerState
 }
 
 /** T-61: el disco guardado que se ve en 3D, a partir de la edición de la ficha. */
@@ -37,7 +40,11 @@ sealed interface ViewerState {
 class VinylViewerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     repository: CollectionRepository,
+    support: ViewerSupport,
 ) : ViewModel() {
+
+    /** Se mira una vez: carga las bibliotecas del motor 3D, fuera del hilo principal. */
+    private val supports3d by lazy { support.canRender3d() }
 
     private val source = CatalogSourceId.valueOf(requireNotNull(savedStateHandle.get<String>("source")) { "Falta la fuente" })
     private val externalId: String = requireNotNull(savedStateHandle.get<String>("externalId")) { "Falta la edición" }
@@ -57,9 +64,11 @@ class VinylViewerViewModel @Inject constructor(
                         vinyl = VinylColor.fromStored(release.vinylColor, release.vinylColorHex),
                         seed = release.id.hashCode(),
                     ),
+                    supports3d = supports3d,
                 )
             }
         }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ViewerState.Loading)
 
     private companion object {

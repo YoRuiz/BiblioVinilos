@@ -161,5 +161,6 @@
     <string name="viewer_open">Ver en 3D</string>
     <string name="viewer_hint">Arrastra para girar · pellizca para ampliar</string>
     <string name="viewer_description">Vista 3D de %1$s, de %2$s: la funda y el vinilo</string>
+    <string name="viewer_2d_only">Tu móvil no puede mostrar el disco en 3D: aquí lo tienes en 2D.</string>
     <string name="viewer_not_saved">Este disco ya no está en tu colección.</string>
 </resources>
