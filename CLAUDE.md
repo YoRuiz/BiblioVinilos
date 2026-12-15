@@ -1,4 +1,4 @@
-# BiblioVinilo — Instrucciones para Claude Code
+# BiblioVinilos — Instrucciones para Claude Code
 
 Este proyecto se desarrolla con **Spec-Driven Development (SDD)**. La especificación manda sobre el código.
 

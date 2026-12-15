@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">BiblioVinilo</string>
+    <string name="app_name">BiblioVinilos</string>
 
     <string name="nav_library">Biblioteca</string>
     <string name="nav_wishlist">Wishlist</string>
@@ -124,7 +124,7 @@
     <string name="scanner_torch_on">Encender linterna</string>
     <string name="scanner_torch_off">Apagar linterna</string>
     <string name="scanner_permission_title">Escanear tus discos</string>
-    <string name="scanner_permission_body">BiblioVinilo usa la cámara solo para leer el código de barras de tus vinilos. La imagen se analiza en el móvil y no se guarda ni se envía.</string>
+    <string name="scanner_permission_body">BiblioVinilos usa la cámara solo para leer el código de barras de tus vinilos. La imagen se analiza en el móvil y no se guarda ni se envía.</string>
     <string name="scanner_permission_allow">Permitir cámara</string>
     <string name="scanner_denied_title">Sin permiso de cámara</string>
     <string name="scanner_denied_body">Para escanear, activa el permiso de cámara en los Ajustes del sistema. Mientras tanto, puedes buscar el disco a mano.</string>
@@ -135,7 +135,7 @@
     <string name="scanner_no_camera_body">Puedes buscar tus discos por artista, título o número de catálogo.</string>
     <!-- RF-14 · token de Discogs -->
     <string name="token_welcome_title">Antes de empezar</string>
-    <string name="token_welcome_intro">BiblioVinilo busca los datos y las portadas de tus discos en Discogs. Para ello necesita tu token personal de Discogs: es gratis y se consigue en un minuto.</string>
+    <string name="token_welcome_intro">BiblioVinilos busca los datos y las portadas de tus discos en Discogs. Para ello necesita tu token personal de Discogs: es gratis y se consigue en un minuto.</string>
     <string name="token_change_title">Tu token de Discogs</string>
     <string name="token_change_intro">Discogs ya no acepta el token guardado, quizá porque lo has regenerado. Pon el nuevo para volver a buscar discos. Tu colección no cambia.</string>
     <string name="token_step_1">Entra en discogs.com con tu cuenta, o crea una gratis.</string>

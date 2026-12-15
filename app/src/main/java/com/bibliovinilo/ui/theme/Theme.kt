@@ -115,7 +115,7 @@ internal val DarkColors: ColorScheme = darkColorScheme(
     onTertiaryFixedVariant = P.Ink,
 )
 
-/** Tema de BiblioVinilo: claro/oscuro según el sistema (RNF-07), paleta fija, DM Sans. */
+/** Tema de BiblioVinilos: claro/oscuro según el sistema (RNF-07), paleta fija, DM Sans. */
 @Composable
 fun BiblioViniloTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

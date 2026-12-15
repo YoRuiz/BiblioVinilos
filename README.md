@@ -1,4 +1,4 @@
-# BiblioVinilo
+# BiblioVinilos
 
 App Android para catalogar los vinilos que tengo (Biblioteca) y los que quiero (Wishlist). Se desarrolla con Spec-Driven Development: la especificación está en [`specs/`](specs/) y manda sobre el código.
 

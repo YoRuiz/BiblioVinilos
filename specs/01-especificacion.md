@@ -1,8 +1,8 @@
-# 01 · Especificación funcional — BiblioVinilo v1
+# 01 · Especificación funcional — BiblioVinilos v1
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
 > Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
-> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5).
+> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo.
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
 

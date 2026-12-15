@@ -1,4 +1,4 @@
-# 03 · Tareas — BiblioVinilo v1
+# 03 · Tareas — BiblioVinilos v1
 
 > Orden de implementación. Cada tarea indica los requisitos que cubre.
 > Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecha · ⛔ bloqueada por una pregunta abierta · ⏸️ aplazada.

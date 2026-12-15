@@ -1,4 +1,4 @@
-# 00 · Constitución de BiblioVinilo
+# 00 · Constitución de BiblioVinilos
 
 > Principios que gobiernan todas las decisiones. Cambiar este documento requiere decisión explícita del propietario del producto.
 > Revisión 2 (2026-12-14): solo Android; integración con Spotify aplazada.
@@ -7,7 +7,7 @@
 
 ## Identidad
 
-- **Nombre:** BiblioVinilo
+- **Nombre:** BiblioVinilos (hasta el 2026-12-15, BiblioVinilo; los identificadores internos —paquete `com.bibliovinilo`, nombres de clases y de proyecto— se mantienen)
 - **Logo:** diseño propio (ver especificación §5).
 - **Identidad visual:** escandinavo pop / optimista; la colección se presenta como una pared de baldas con portadas (especificación §5).
 - **Uso:** personal. El APK se puede pasar directamente a amigos, nunca a través de una store; cada persona usa su propio token de Discogs (ADR-006).

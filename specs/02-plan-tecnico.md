@@ -1,4 +1,4 @@
-# 02 · Plan técnico — BiblioVinilo v1
+# 02 · Plan técnico — BiblioVinilos v1
 
 > CÓMO se construye. Las elecciones marcadas como **[Propuesta]** deben confirmarse (ver `04-preguntas-abiertas.md`) y registrarse como ADR.
 > Revisión 4 (2026-12-14): todas las preguntas resueltas. Sin ordenación por género (P-05), sin copia de seguridad (P-06), uso solo personal (P-07), identidad escandinavo pop (P-10), solo español (P-11).
@@ -63,7 +63,7 @@ interface CatalogProvider {
 - El token lo introduce cada persona en la bienvenida y se guarda cifrado en el dispositivo (§3.4). El APK final no lleva ninguno.
 - Solo en la versión de depuración: `secrets.properties` → `BuildConfig.DEV_DISCOGS_TOKEN` propone un token relleno y lo usan los tests en vivo. En *release* ese campo está vacío. `secrets.properties` está en `.gitignore`; `secrets.defaults.properties` (versionado) lleva valores vacíos para que el proyecto compile sin él.
 - Límite: **60 peticiones/minuto** → interceptor de OkHttp con limitador local y reintento con espera ante 429.
-- **User-Agent obligatorio e identificativo**, p. ej. `BiblioVinilo/1.0 +contacto` (también en `secrets.properties`).
+- **User-Agent obligatorio e identificativo**, p. ej. `BiblioVinilos/1.0 +contacto` (también en `secrets.properties`).
 - Las URLs de imagen vienen **firmadas**: usarlas tal cual; descargar y guardar la imagen localmente al añadir el disco (RNF-10).
 - Endpoints: `GET /database/search?barcode=…&type=release&format=Vinyl`, `GET /database/search?q=…`, `GET /releases/{id}`, `GET /masters/{id}/versions`.
 - **Solo endpoints de base de datos (catálogo).** El token sirve para autenticar las consultas; no se usan endpoints de usuario (`/users/…/collection`, `/users/…/wants`, identidad, marketplace) (P-12).

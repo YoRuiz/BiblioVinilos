@@ -23,12 +23,12 @@ import androidx.compose.ui.unit.dp
 import com.bibliovinilo.R
 
 /**
- * Logo con el nombre "BiblioVinilo" (especificación §5). Comparte dibujo y fondo con el icono
+ * Logo con el nombre "BiblioVinilos" (especificación §5). Comparte dibujo y fondo con el icono
  * adaptativo.
  */
 @Composable
 fun BiblioLogo(modifier: Modifier = Modifier, markSize: Dp = 48.dp) {
-    val name = "BiblioVinilo"
+    val name = "BiblioVinilos"
     Row(
         modifier = modifier.clearAndSetSemantics { contentDescription = name },
         verticalAlignment = Alignment.CenterVertically,

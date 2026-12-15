@@ -9,7 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** T-05: el logo se anuncia una sola vez como "BiblioVinilo" (RNF-06). */
+/** T-05: el logo se anuncia una sola vez como "BiblioVinilos" (RNF-06). */
 @RunWith(AndroidJUnit4::class)
 class BiblioLogoTest {
 
@@ -19,6 +19,6 @@ class BiblioLogoTest {
     @Test
     fun logoIsAnnouncedWithAppName() {
         rule.setContent { BiblioViniloTheme { BiblioLogo() } }
-        rule.onNodeWithContentDescription("BiblioVinilo").assertIsDisplayed()
+        rule.onNodeWithContentDescription("BiblioVinilos").assertIsDisplayed()
     }
 }
