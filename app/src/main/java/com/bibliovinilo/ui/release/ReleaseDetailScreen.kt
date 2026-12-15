@@ -74,6 +74,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.bibliovinilo.R
 import com.bibliovinilo.domain.ListStatus
+import com.bibliovinilo.domain.RemovedRelease
+import com.bibliovinilo.ui.collection.CollectionKind
+import com.bibliovinilo.ui.collection.RemoveDialog
+import androidx.compose.material.icons.rounded.Delete
 import com.bibliovinilo.domain.catalog.CatalogSourceId
 import com.bibliovinilo.domain.catalog.CreditLine
 import com.bibliovinilo.domain.catalog.IdentifierLine
@@ -104,9 +108,27 @@ fun ReleaseDetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val confirmingRemoval by viewModel.confirmingRemoval.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     val snackbar = remember { SnackbarHostState() }
-    DetailMessageEffect(message, snackbar, onShown = viewModel::messageShown)
+    val loaded = state as? ReleaseDetailState.Loaded
+    DetailMessageEffect(
+        message,
+        snackbar,
+        onShown = viewModel::messageShown,
+        removed = viewModel.lastRemoved,
+        title = loaded?.detail?.title.orEmpty(),
+        onRemovalResult = { removed, undo -> if (undo) viewModel.undoRemove(removed) else viewModel.commitRemoval(removed) },
+    )
+    if (confirmingRemoval && loaded != null && loaded.status != ListStatus.NONE) {
+        RemoveDialog(
+            kind = if (loaded.status == ListStatus.LIBRARY) CollectionKind.LIBRARY else CollectionKind.WISHLIST,
+            title = loaded.detail.title,
+            artist = loaded.detail.artistDisplay,
+            onConfirm = viewModel::confirmRemove,
+            onDismiss = viewModel::cancelRemove,
+        )
+    }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             IconButton(onClick = onBack, modifier = Modifier.padding(4.dp)) {
@@ -128,6 +150,7 @@ fun ReleaseDetailScreen(
                     saving = current.saving,
                     onAddToLibrary = viewModel::addToLibrary,
                     onAddToWishlist = viewModel::addToWishlist,
+                    onRemove = viewModel::requestRemove,
                     onView3d = { onView3d(current.detail.source, current.detail.externalId) },
                 )
             }
@@ -141,16 +164,44 @@ fun ReleaseDetailScreen(
  * por visto el mensaje pasa a `null` y eso no debe cancelar el que se está mostrando.
  */
 @Composable
-fun DetailMessageEffect(message: DetailMessage?, snackbar: SnackbarHostState, onShown: () -> Unit) =
-    SnackbarMessageEffect(message, message?.let { stringResource(it.textRes()) }, snackbar, onShown)
+fun DetailMessageEffect(
+    message: DetailMessage?,
+    snackbar: SnackbarHostState,
+    onShown: () -> Unit,
+    /** Con [DetailMessage.REMOVED]: lo borrado, para ofrecer «Deshacer» (RF-08). */
+    removed: RemovedRelease? = null,
+    title: String = "",
+    onRemovalResult: (RemovedRelease, undo: Boolean) -> Unit = { _, _ -> },
+) {
+    val undoable = removed.takeIf { message == DetailMessage.REMOVED }
+    val text = when {
+        message == null -> null
+        undoable != null -> stringResource(
+            if (undoable.from == ListStatus.LIBRARY) R.string.library_removed else R.string.wishlist_removed,
+            title,
+        )
+        else -> message.textRes()?.let { stringResource(it) }
+    }
+    SnackbarMessageEffect(
+        message,
+        text,
+        snackbar,
+        onShown,
+        actionLabel = undoable?.let { stringResource(R.string.collection_undo) },
+        onResult = { undo -> undoable?.let { onRemovalResult(it, undo) } },
+    )
+}
 
-private fun DetailMessage.textRes(): Int = when (this) {
+/** Texto fijo del aviso; `null` para [DetailMessage.REMOVED], que nombra el disco. */
+private fun DetailMessage.textRes(): Int? = when (this) {
     DetailMessage.ADDED_TO_LIBRARY -> R.string.release_added_library
     DetailMessage.MOVED_TO_LIBRARY -> R.string.release_moved_library
     DetailMessage.ADDED_TO_WISHLIST -> R.string.release_added_wishlist
     DetailMessage.ALREADY_OWNED -> R.string.release_already_owned
     DetailMessage.ALREADY_IN_WISHLIST -> R.string.release_already_wishlist
     DetailMessage.SAVE_FAILED -> R.string.release_save_failed
+    DetailMessage.REMOVE_FAILED -> R.string.collection_remove_failed
+    DetailMessage.REMOVED -> null
 }
 
 /** Contenido de la ficha (RF-04): disco, edición, particularidades, canciones, créditos y fuente. */
@@ -164,6 +215,7 @@ fun ReleaseDetailContent(
     saving: Boolean = false,
     onAddToLibrary: () -> Unit = {},
     onAddToWishlist: () -> Unit = {},
+    onRemove: () -> Unit = {},
     onView3d: () -> Unit = {},
 ) {
     val info = remember(detail) { ReleaseInfo.of(detail) }
@@ -184,7 +236,7 @@ fun ReleaseDetailContent(
             }
         }
         item(key = "actions") {
-            AddButtons(status, saving, onAddToLibrary, onAddToWishlist)
+            ListButtons(status, saving, onAddToLibrary, onAddToWishlist, onRemove)
         }
         if (info.particularities.isNotEmpty()) {
             item(key = "particularities") {
@@ -340,15 +392,22 @@ private fun yearsLine(year: Int?, originalYear: Int?): String? = when {
 }
 
 /**
- * Botones de RF-05 y RF-06 según dónde esté la edición:
+ * Botones de RF-05, RF-06 y RF-08 según dónde esté la edición:
  * - en ninguna lista: añadir a la Biblioteca o a la Wishlist;
  * - en la Wishlist: solo a la Biblioteca, que la mueve (RF-09); no se ofrece repetir (R-01);
  * - en la Biblioteca: no se ofrece añadirla otra vez (R-01); «Añadir a la wishlist» avisa
- *   «Ya lo tienes» sin añadir (R-03).
+ *   «Ya lo tienes» sin añadir (R-03);
+ * - guardada en una lista: «Borrar de …» (RF-08), con confirmación y «Deshacer».
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AddButtons(status: ListStatus, saving: Boolean, onAddToLibrary: () -> Unit, onAddToWishlist: () -> Unit) {
+private fun ListButtons(
+    status: ListStatus,
+    saving: Boolean,
+    onAddToLibrary: () -> Unit,
+    onAddToWishlist: () -> Unit,
+    onRemove: () -> Unit,
+) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (status != ListStatus.LIBRARY) {
             PillButton(stringResource(R.string.release_add_library), onAddToLibrary, icon = Icons.Rounded.LibraryMusic, enabled = !saving)
@@ -359,6 +418,16 @@ private fun AddButtons(status: ListStatus, saving: Boolean, onAddToLibrary: () -
                 onAddToWishlist,
                 style = if (status == ListStatus.LIBRARY) PillButtonStyle.Outlined else PillButtonStyle.Tonal,
                 icon = Icons.Rounded.Favorite,
+                enabled = !saving,
+            )
+        }
+        // RF-08: borrar a la vista, además de los gestos de las listas.
+        if (status != ListStatus.NONE) {
+            PillButton(
+                stringResource(if (status == ListStatus.LIBRARY) R.string.release_remove_library else R.string.release_remove_wishlist),
+                onRemove,
+                style = PillButtonStyle.Outlined,
+                icon = Icons.Rounded.Delete,
                 enabled = !saving,
             )
         }

@@ -92,6 +92,8 @@
     <string name="release_in_wishlist">En tu wishlist</string>
     <string name="release_add_library">Añadir a mi biblioteca</string>
     <string name="release_add_wishlist">Añadir a la wishlist</string>
+    <string name="release_remove_library">Borrar de la biblioteca</string>
+    <string name="release_remove_wishlist">Borrar de la wishlist</string>
     <string name="release_added_library">Añadido a tu biblioteca</string>
     <string name="release_moved_library">Movido de la wishlist a tu biblioteca</string>
     <string name="release_added_wishlist">Añadido a tu wishlist</string>

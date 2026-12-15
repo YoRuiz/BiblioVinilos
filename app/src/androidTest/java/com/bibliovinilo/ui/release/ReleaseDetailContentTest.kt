@@ -49,6 +49,7 @@ class ReleaseDetailContentTest {
                 saving = saving,
                 onAddToLibrary = { pressed += "library" },
                 onAddToWishlist = { pressed += "wishlist" },
+                onRemove = { pressed += "remove" },
                 onView3d = { pressed += "3d" },
             )
         }
@@ -178,6 +179,30 @@ class ReleaseDetailContentTest {
         show(ListStatus.LIBRARY)
         compose.onNodeWithText("Añadir a mi biblioteca").assertDoesNotExist()
         compose.onNodeWithText("Añadir a la wishlist").assertIsDisplayed()
+    }
+
+    // RF-08 · Escenario: Borrar un disco desde su ficha (el botón, a la vista)
+    @Test
+    fun aLibraryRecordCanBeRemovedFromItsSheet() {
+        show(ListStatus.LIBRARY)
+        compose.onNodeWithText("Borrar de la wishlist").assertDoesNotExist()
+        compose.onNodeWithText("Borrar de la biblioteca").performClick()
+        assertEquals(listOf("remove"), pressed)
+    }
+
+    @Test
+    fun aWishlistRecordCanBeRemovedFromItsSheet() {
+        show(ListStatus.WISHLIST)
+        compose.onNodeWithText("Borrar de la biblioteca").assertDoesNotExist()
+        compose.onNodeWithText("Borrar de la wishlist").performClick()
+        assertEquals(listOf("remove"), pressed)
+    }
+
+    @Test
+    fun anUnsavedRecordHasNothingToRemove() {
+        show()
+        compose.onNodeWithText("Borrar de la biblioteca").assertDoesNotExist()
+        compose.onNodeWithText("Borrar de la wishlist").assertDoesNotExist()
     }
 
     @Test

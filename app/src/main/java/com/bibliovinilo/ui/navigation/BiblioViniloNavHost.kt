@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -38,6 +39,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bibliovinilo.ui.search.WorkEditionsScreen
 
 
+
+/**
+ * Cambia a la pestaña [destination]. Cada pestaña guarda su pila al dejarla (la lista conserva
+ * orden, vista y filtro), pero si la pestaña se abre en su raíz se quita la ficha que quedara
+ * encima: la Biblioteca y la Wishlist vuelven siempre a la lista.
+ */
+internal fun NavController.openTab(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+    if (destination.opensAtRoot) popBackStack(destination.route, inclusive = false)
+}
 
 /** Pantallas a pantalla completa, sin barra inferior. */
 private val FULL_SCREEN = listOf(ScannerRoute::class, WelcomeRoute::class, TokenRoute::class, VinylViewerRoute::class)
@@ -66,15 +81,7 @@ fun BiblioViniloNavHost(appViewModel: AppViewModel = hiltViewModel()) {
                     val selected = destination == selectedTab
                     NavigationBarItem(
                         selected = selected,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
+                        onClick = { navController.openTab(destination) },
                         icon = { Icon(destination.icon, contentDescription = null) },
                         label = { Text(stringResource(destination.labelRes)) },
                         // Texto siempre en Tinta/Crema para contraste AA (RNF-06).

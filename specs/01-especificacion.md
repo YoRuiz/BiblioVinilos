@@ -2,7 +2,7 @@
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
 > Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
-> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo.
+> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo; RF-07: la barra inferior vuelve a la lista; RF-08: borrar desde la ficha.
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
 
@@ -120,6 +120,7 @@ Pantallas independientes para Biblioteca y Wishlist con:
 - **Búsqueda/filtrado** dentro de la colección por texto.
 - Contador total de discos.
 - Disponible **sin conexión**.
+- Al pulsar Biblioteca o Wishlist en la barra inferior se vuelve siempre a la lista, aunque se dejara una ficha abierta; la lista conserva orden, vista y filtro.
 
 Reglas:
 - Recopilatorios "Varios artistas" se ordenan bajo "Varios".
@@ -129,6 +130,27 @@ Reglas:
 - Borrar de la Biblioteca y de la Wishlist de forma independiente.
 - Confirmación antes de borrar, con opción "Deshacer" durante unos segundos.
 - Borrar de una lista no afecta a la otra.
+- Se borra desde la ficha del disco, con el botón visible «Borrar de la biblioteca» o «Borrar de la wishlist», y también desde las listas (mantener pulsado en la estantería, deslizar a la izquierda en la lista).
+
+```gherkin
+Escenario: Borrar un disco desde su ficha
+  Dado un disco de mi Biblioteca
+  Cuando abro su ficha y pulso "Borrar de la biblioteca"
+  Y confirmo
+  Entonces deja de estar en mi Biblioteca
+  Y la ficha vuelve a ofrecer "Añadir a la biblioteca" y "Añadir a la wishlist"
+  Y veo un aviso con "Deshacer"
+
+Escenario: Deshacer desde la ficha
+  Dado que acabo de borrar un disco de mi Wishlist desde su ficha
+  Cuando pulso "Deshacer"
+  Entonces el disco vuelve a mi Wishlist
+
+Escenario: Cancelar
+  Dado un disco de mi Wishlist
+  Cuando pulso "Borrar de la wishlist" y cancelo
+  Entonces sigue en mi Wishlist
+```
 
 ### RF-09 · Mover de Wishlist a Biblioteca
 ```gherkin

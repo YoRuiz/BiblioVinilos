@@ -6,6 +6,7 @@ import com.bibliovinilo.domain.AddToWishlistResult
 import com.bibliovinilo.domain.CollectionActions
 import com.bibliovinilo.domain.CollectionStatusReader
 import com.bibliovinilo.domain.ListStatus
+import com.bibliovinilo.domain.RemovedRelease
 import com.bibliovinilo.domain.catalog.CatalogException
 import com.bibliovinilo.domain.catalog.CatalogPage
 import com.bibliovinilo.domain.catalog.CatalogProvider
@@ -76,6 +77,20 @@ class ReleaseDetailViewModelTest {
             error?.let { throw it }
             saved += "wishlist:" + detail.externalId
             return wishlist
+        }
+
+        /** Lista en la que está la edición, para [remove]. */
+        var savedIn: ListStatus = ListStatus.LIBRARY
+        override suspend fun remove(source: CatalogSourceId, externalId: String): RemovedRelease? {
+            error?.let { throw it }
+            saved += "remove:" + externalId
+            return RemovedRelease("r-" + externalId, savedIn).takeIf { savedIn != ListStatus.NONE }
+        }
+        override suspend fun undoRemove(removed: RemovedRelease) {
+            saved += "undo:" + removed.releaseId
+        }
+        override suspend fun commitRemoval(removed: RemovedRelease) {
+            saved += "commit:" + removed.releaseId
         }
     }
 
@@ -149,6 +164,62 @@ class ReleaseDetailViewModelTest {
         vm.addToLibrary()
         assertEquals(DetailMessage.SAVE_FAILED, vm.message.value)
         assertEquals(ReleaseDetailState.Loaded(detail), vm.state.value)
+    }
+
+    // RF-08 · Escenario: Borrar un disco desde su ficha
+    @Test
+    fun `removing from the sheet asks first and then offers undo`() {
+        status.value = ListStatus.LIBRARY
+        val vm = viewModel(FakeCatalog(detail = detail))
+        vm.requestRemove()
+        assertEquals(true, vm.confirmingRemoval.value)
+        assertEquals(emptyList<String>(), actions.saved)
+
+        vm.confirmRemove()
+        assertEquals(false, vm.confirmingRemoval.value)
+        assertEquals(listOf("remove:9287809"), actions.saved)
+        assertEquals(DetailMessage.REMOVED, vm.message.value)
+        assertEquals(RemovedRelease("r-9287809", ListStatus.LIBRARY), vm.lastRemoved)
+    }
+
+    // RF-08 · Escenario: Deshacer desde la ficha
+    @Test
+    fun `undo puts the record back and letting the notice go makes it final`() {
+        status.value = ListStatus.WISHLIST
+        actions.savedIn = ListStatus.WISHLIST
+        val vm = viewModel(FakeCatalog(detail = detail))
+        vm.requestRemove()
+        vm.confirmRemove()
+        val removed = requireNotNull(vm.lastRemoved)
+        assertEquals(ListStatus.WISHLIST, removed.from)
+        vm.undoRemove(removed)
+        vm.commitRemoval(removed)
+        assertEquals(listOf("remove:9287809", "undo:r-9287809", "commit:r-9287809"), actions.saved)
+    }
+
+    // RF-08 · Escenario: Cancelar
+    @Test
+    fun `cancelling keeps the record`() {
+        status.value = ListStatus.WISHLIST
+        val vm = viewModel(FakeCatalog(detail = detail))
+        vm.requestRemove()
+        vm.cancelRemove()
+        assertEquals(false, vm.confirmingRemoval.value)
+        assertEquals(emptyList<String>(), actions.saved)
+        assertEquals(null, vm.message.value)
+    }
+
+    @Test
+    fun `an unsaved edition cannot be removed and a failed removal is reported`() {
+        val vm = viewModel(FakeCatalog(detail = detail))
+        vm.requestRemove()
+        assertEquals(false, vm.confirmingRemoval.value)
+
+        status.value = ListStatus.LIBRARY
+        actions.error = IllegalStateException("base de datos")
+        vm.requestRemove()
+        vm.confirmRemove()
+        assertEquals(DetailMessage.REMOVE_FAILED, vm.message.value)
     }
 
     @Test

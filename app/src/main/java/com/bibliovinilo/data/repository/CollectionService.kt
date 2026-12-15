@@ -6,6 +6,10 @@ import com.bibliovinilo.data.images.CoverStore
 import com.bibliovinilo.domain.AddToLibraryResult
 import com.bibliovinilo.domain.AddToWishlistResult
 import com.bibliovinilo.domain.CollectionActions
+import com.bibliovinilo.domain.ListStatus
+import com.bibliovinilo.domain.RemovedRelease
+import com.bibliovinilo.domain.catalog.CatalogSourceId
+import com.bibliovinilo.data.db.CollectionList
 import com.bibliovinilo.domain.catalog.ReleaseDetail
 import kotlinx.serialization.json.Json
 import java.time.Clock
@@ -54,6 +58,27 @@ class CollectionService @Inject constructor(
 
     /** Ha pasado el plazo para deshacer. */
     suspend fun commitRemoval(releaseId: String) = settle(releaseId)
+
+    /** Lo borrado desde la ficha, por edición, hasta que se deshaga o se confirme. */
+    private val removedFromSheet = mutableMapOf<String, CollectionItemEntity>()
+
+    override suspend fun remove(source: CatalogSourceId, externalId: String): RemovedRelease? {
+        val release = releases.findByExternalId(CatalogSource.valueOf(source.name), externalId) ?: return null
+        val removed = remove(release.id) ?: return null
+        undoLock.withLock { removedFromSheet[release.id] = removed }
+        val from = if (removed.list == CollectionList.LIBRARY) ListStatus.LIBRARY else ListStatus.WISHLIST
+        return RemovedRelease(release.id, from)
+    }
+
+    override suspend fun undoRemove(removed: RemovedRelease) {
+        val item = undoLock.withLock { removedFromSheet.remove(removed.releaseId) } ?: return
+        undoRemove(item)
+    }
+
+    override suspend fun commitRemoval(removed: RemovedRelease) {
+        undoLock.withLock { removedFromSheet.remove(removed.releaseId) }
+        commitRemoval(removed.releaseId)
+    }
 
     /** Cuando no queda ningún «Deshacer» pendiente, borra lo que ya no está en ninguna lista. */
     private suspend fun settle(releaseId: String) {

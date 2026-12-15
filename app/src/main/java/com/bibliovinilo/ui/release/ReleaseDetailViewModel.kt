@@ -8,6 +8,8 @@ import com.bibliovinilo.domain.AddToWishlistResult
 import com.bibliovinilo.domain.CollectionActions
 import com.bibliovinilo.domain.CollectionStatusReader
 import com.bibliovinilo.domain.ListStatus
+import com.bibliovinilo.domain.RemovedRelease
+import kotlinx.coroutines.NonCancellable
 import com.bibliovinilo.domain.catalog.CatalogException
 import com.bibliovinilo.domain.catalog.CatalogProvider
 import com.bibliovinilo.domain.catalog.ReleaseDetail
@@ -34,8 +36,11 @@ sealed interface ReleaseDetailState {
     data class Failed(val reason: SearchFailure) : ReleaseDetailState
 }
 
-/** Aviso tras pulsar un botón de añadir (RF-05, RF-06), para mostrarlo una vez. */
-enum class DetailMessage { ADDED_TO_LIBRARY, MOVED_TO_LIBRARY, ADDED_TO_WISHLIST, ALREADY_OWNED, ALREADY_IN_WISHLIST, SAVE_FAILED }
+/** Aviso tras pulsar un botón de añadir o borrar (RF-05, RF-06, RF-08), para mostrarlo una vez. */
+enum class DetailMessage {
+    ADDED_TO_LIBRARY, MOVED_TO_LIBRARY, ADDED_TO_WISHLIST, ALREADY_OWNED, ALREADY_IN_WISHLIST, SAVE_FAILED,
+    REMOVED, REMOVE_FAILED,
+}
 
 /** Ficha completa de una edición del catálogo (RF-04), si ya está en alguna lista y añadirla (RF-05, RF-06). */
 @HiltViewModel
@@ -55,6 +60,45 @@ class ReleaseDetailViewModel @Inject constructor(
     val message: StateFlow<DetailMessage?> = _message.asStateFlow()
 
     private var statusJob: Job? = null
+
+    private val _confirmingRemoval = MutableStateFlow(false)
+
+    /** Se está pidiendo confirmación para borrar el disco de su lista (RF-08). */
+    val confirmingRemoval: StateFlow<Boolean> = _confirmingRemoval.asStateFlow()
+
+    /** Lo borrado con el último [DetailMessage.REMOVED], para «Deshacer». */
+    var lastRemoved: RemovedRelease? = null
+        private set
+
+    fun requestRemove() {
+        val loaded = _state.value as? ReleaseDetailState.Loaded ?: return
+        if (loaded.status != ListStatus.NONE) _confirmingRemoval.value = true
+    }
+
+    fun cancelRemove() {
+        _confirmingRemoval.value = false
+    }
+
+    /** RF-08: se quita de su lista (la otra no cambia) y se ofrece «Deshacer». */
+    fun confirmRemove() {
+        _confirmingRemoval.value = false
+        save(failure = DetailMessage.REMOVE_FAILED, action = { detail ->
+            actions.remove(detail.source, detail.externalId)?.let { removed ->
+                lastRemoved = removed
+                DetailMessage.REMOVED
+            }
+        })
+    }
+
+    /** «Deshacer» pulsado: vuelve a su lista con sus fechas. */
+    fun undoRemove(removed: RemovedRelease) {
+        viewModelScope.launch(NonCancellable) { actions.undoRemove(removed) }
+    }
+
+    /** El aviso se ha ido sin deshacer (también al salir de la ficha): el borrado es definitivo. */
+    fun commitRemoval(removed: RemovedRelease) {
+        viewModelScope.launch(NonCancellable) { actions.commitRemoval(removed) }
+    }
 
     init {
         load()
@@ -85,6 +129,10 @@ class ReleaseDetailViewModel @Inject constructor(
     }
 
     private fun save(action: suspend (ReleaseDetail) -> DetailMessage?) {
+        save(action, failure = DetailMessage.SAVE_FAILED)
+    }
+
+    private fun save(action: suspend (ReleaseDetail) -> DetailMessage?, failure: DetailMessage) {
         val loaded = _state.value as? ReleaseDetailState.Loaded ?: return
         if (loaded.saving) return
         _state.update { (it as? ReleaseDetailState.Loaded)?.copy(saving = true) ?: it }
@@ -95,7 +143,7 @@ class ReleaseDetailViewModel @Inject constructor(
                 throw e
             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 // Fallo de la base de datos o del disco: se avisa y la ficha sigue usable.
-                DetailMessage.SAVE_FAILED
+                failure
             }
             _state.update { (it as? ReleaseDetailState.Loaded)?.copy(saving = false) ?: it }
             _message.value = result

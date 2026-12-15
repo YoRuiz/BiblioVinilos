@@ -161,19 +161,22 @@ private fun dialogButtonColors() = ButtonDefaults.textButtonColors(contentColor 
 
 /** RF-08: confirmación antes de borrar. */
 @Composable
-fun RemoveDialog(kind: CollectionKind, item: CollectionItem, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun RemoveDialog(kind: CollectionKind, item: CollectionItem, onConfirm: () -> Unit, onDismiss: () -> Unit) =
+    RemoveDialog(
+        kind = kind,
+        title = item.title,
+        artist = if (item.isVarious) stringResource(R.string.various_artists) else item.artist,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
+
+/** RF-08: confirmación antes de borrar «[title]» de [artist] de la lista [kind] (también desde la ficha). */
+@Composable
+fun RemoveDialog(kind: CollectionKind, title: String, artist: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(kind.removeTitleRes)) },
-        text = {
-            Text(
-                stringResource(
-                    kind.removeTextRes,
-                    item.title,
-                    if (item.isVarious) stringResource(R.string.various_artists) else item.artist,
-                ),
-            )
-        },
+        text = { Text(stringResource(kind.removeTextRes, title, artist)) },
         // Tinta sobre Roble: el Coral por defecto se queda en 2,2:1 (RNF-06).
         confirmButton = {
             TextButton(onClick = onConfirm, colors = dialogButtonColors()) {

@@ -47,13 +47,18 @@ data class VinylViewerRoute(val source: String, val externalId: String)
 @Serializable
 data object ScannerRoute
 
-/** Pestañas de nivel superior, en el orden en que aparecen en la barra inferior. */
+/**
+ * Pestañas de nivel superior, en el orden en que aparecen en la barra inferior.
+ * [opensAtRoot]: al pulsarla se vuelve a su pantalla principal aunque se dejara una ficha abierta;
+ * si no, se recupera donde se quedó (Buscar conserva los resultados).
+ */
 enum class TopLevelDestination(
     val route: Any,
     @param:StringRes val labelRes: Int,
     val icon: ImageVector,
+    val opensAtRoot: Boolean,
 ) {
-    LIBRARY(LibraryRoute, R.string.nav_library, Icons.Rounded.LibraryMusic),
-    WISHLIST(WishlistRoute, R.string.nav_wishlist, Icons.Rounded.Favorite),
-    SEARCH(SearchRoute(), R.string.nav_search, Icons.Rounded.Search),
+    LIBRARY(LibraryRoute, R.string.nav_library, Icons.Rounded.LibraryMusic, opensAtRoot = true),
+    WISHLIST(WishlistRoute, R.string.nav_wishlist, Icons.Rounded.Favorite, opensAtRoot = true),
+    SEARCH(SearchRoute(), R.string.nav_search, Icons.Rounded.Search, opensAtRoot = false),
 }

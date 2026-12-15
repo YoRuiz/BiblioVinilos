@@ -220,6 +220,26 @@ class CollectionServiceTest {
         assertEquals(ListStatus.WISHLIST, collection.observeStatus(other.source, other.externalId).first())
     }
 
+    // RF-08 · Borrar desde la ficha: por edición del catálogo, con «Deshacer» y borrado definitivo.
+    @Test
+    fun removingFromTheSheetCanBeUndoneOrMadeFinal() = runTest {
+        service.addToWishlist(detail)
+        val cover = File(assertNotNullAndGet(saved()?.coverLocalPath))
+
+        val removed = assertNotNullAndGet(service.remove(detail.source, detail.externalId))
+        assertEquals(ListStatus.WISHLIST, removed.from)
+        assertEquals(ListStatus.NONE, status())
+        assertTrue("La portada espera al «Deshacer»", cover.exists())
+        service.undoRemove(removed)
+        assertEquals(ListStatus.WISHLIST, status())
+
+        val again = assertNotNullAndGet(service.remove(detail.source, detail.externalId))
+        service.commitRemoval(again)
+        assertNull(saved())
+        assertFalse(cover.exists())
+        assertNull("Ya no está en ninguna lista", service.remove(detail.source, detail.externalId))
+    }
+
     private fun <T> assertNotNullAndGet(value: T?): T {
         assertNotNull(value)
         return requireNotNull(value)

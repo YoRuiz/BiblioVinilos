@@ -10,6 +10,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.performClick
+import com.bibliovinilo.domain.ListStatus
+import com.bibliovinilo.domain.RemovedRelease
 import com.bibliovinilo.ui.theme.BiblioViniloTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -39,6 +42,34 @@ class DetailMessageEffectTest {
         }
         compose.onNodeWithText("Movido de la wishlist a tu biblioteca").assertExists()
         assertEquals(1, shown)
+    }
+
+    // RF-08 · Escenario: Deshacer desde la ficha
+    @Test
+    fun aRemovalNamesTheRecordAndOffersUndo() {
+        val removed = RemovedRelease("r1", ListStatus.WISHLIST)
+        val results = mutableListOf<Pair<RemovedRelease, Boolean>>()
+        compose.setContent {
+            var message by remember { mutableStateOf<DetailMessage?>(DetailMessage.REMOVED) }
+            val snackbar = remember { SnackbarHostState() }
+            BiblioViniloTheme {
+                DetailMessageEffect(
+                    message,
+                    snackbar,
+                    onShown = { message = null },
+                    removed = removed,
+                    title = "Kind of Blue",
+                    onRemovalResult = { r, undo -> results += r to undo },
+                )
+                SnackbarHost(snackbar)
+            }
+        }
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("«Kind of Blue» borrado de tu wishlist").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Deshacer").performClick()
+        compose.waitUntil(5_000) { results.isNotEmpty() }
+        assertEquals(listOf(removed to true), results)
     }
 
 }
