@@ -159,7 +159,7 @@ Reglas de dominio (módulo `domain`, Kotlin puro, con tests unitarios):
 - `ui/theme`: `ColorScheme` claro y oscuro construidos con la paleta fija; `Typography` con DM Sans; `Shapes` con esquinas generosas.
 - Componente `ShelfRow`: balda de madera (gradiente + sombra cálida) sobre la que se colocan las portadas; el vinilo asoma por el lateral con el color de `vinyl_color_hex` (o la imagen en picture disc).
 - Microanimaciones con `spring` de rebote ligero al añadir o mover discos.
-- Icono adaptativo y splash con el logo placeholder.
+- Icono adaptativo y splash con el logo (`specs/design/logo.png`, especificación §5), como PNG grande en `drawable-nodpi` para que se vea nítido también en el splash.
 
 ## 6 bis. Copia de seguridad — ⏸️ aplazada (RF-12, P-06)
 - No se implementa exportación/importación ni se configuran reglas de Auto Backup. Se deja el `allowBackup` por defecto de la plantilla, sin verificar la restauración.

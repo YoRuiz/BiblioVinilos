@@ -21,7 +21,7 @@
 | P-07 | ¿Compartir la app? | **Nunca: uso exclusivamente personal.** Se mantiene el token dentro del APK sin proxy. **Revisada el 2026-12-15:** el APK se pasa directamente a amigos (nunca por store) y cada persona pone su propio token (RF-14, ADR-006). | 2026-12-14 |
 | P-08 | ¿Cuenta y token de Discogs? | **Sí.** Token personal en `secrets.properties` (no versionado). Recomendación: regenerarlo antes del uso definitivo, porque se ha compartido por chat. **Revisada el 2026-12-15:** ese token queda solo para desarrollo; en la app cada persona pone el suyo (ADR-006). | 2026-12-14 |
 | P-09 | ¿Spotify Premium? | **No.** RF-11 aplazado; tareas T-S1…T-S3 en espera. | 2026-12-14 |
-| P-10 | Logo e identidad visual | **Placeholders por ahora. Estilo escandinavo pop/optimista; la biblioteca se inspira en la imagen de referencia** (`specs/design/referencia-biblioteca.png`). Detalle en especificación §5. | 2026-12-14 |
+| P-10 | Logo e identidad visual | **Estilo escandinavo pop/optimista; la biblioteca se inspira en la imagen de referencia** (`specs/design/referencia-biblioteca.png`). Detalle en especificación §5. **Revisada el 2026-12-15:** el logo provisional se sustituye por el diseño propio `specs/design/logo.png`. | 2026-12-14 |
 | P-11 | Idiomas | **Solo español.** | 2026-12-14 |
 | P-12 | ¿Importar colección desde Discogs? | **No.** Sin integración con la cuenta de Discogs: el token solo se usa para consultar el catálogo y obtener los datos de cada edición. | 2026-12-14 |
 | P-13 | Cabeceras al ordenar por año | **Por década** ("Años 70", "Años 2000"); "Sin año" al final. Si más adelante se quiere elegir, iría en Ajustes (RF-13). | 2026-12-14 |
@@ -29,6 +29,5 @@
 ## Ideas para futuras versiones (no comprometidas)
 - Enlace a Spotify (RF-11), empezando por la vía MusicBrainz, que no requiere Premium.
 - Copia de seguridad (RF-12).
-- Logo e identidad definitivos.
 - Estado de conservación (Goldmine: M, NM, VG+…), precio de compra y ubicación física.
 - Escaneo continuo en tienda: ver al instante si un disco ya lo tienes o está en tu Wishlist.

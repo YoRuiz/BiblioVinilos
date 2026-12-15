@@ -2,7 +2,7 @@
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
 > Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
-> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos.
+> Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5).
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
 
@@ -283,7 +283,7 @@ Paleta de partida (ajustable):
 
 - Tipografía: sans geométrica y redondeada con pesos gruesos para títulos (propuesta: DM Sans, incluida en la app).
 - **Sin colores dinámicos del sistema** (Material You): la paleta es fija para mantener la identidad.
-- **Logo:** placeholder hasta definirlo: un vinilo estilizado con etiqueta en un color de acento y el nombre "BiblioVinilo". Icono adaptativo de Android generado a partir de él.
+- **Logo:** diseño propio (`specs/design/logo.png`): vinilo negro con brillo y etiqueta amarilla, con «BiblioVinilos» y «RUIZ-2026» en curva, sobre fondo naranja `#FF914D`. El icono adaptativo, el splash y el logo de la bienvenida se generan a partir de él. A tamaño de icono el texto de la etiqueta no se lee; en el splash, sí.
 
 ## 6. Fuera de alcance en v1
 

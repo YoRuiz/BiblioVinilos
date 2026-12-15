@@ -8,7 +8,7 @@
 ## Identidad
 
 - **Nombre:** BiblioVinilo
-- **Logo:** placeholder por ahora (ver especificación §5).
+- **Logo:** diseño propio (ver especificación §5).
 - **Identidad visual:** escandinavo pop / optimista; la colección se presenta como una pared de baldas con portadas (especificación §5).
 - **Uso:** personal. El APK se puede pasar directamente a amigos, nunca a través de una store; cada persona usa su propio token de Discogs (ADR-006).
 - **Propósito:** app móvil personal para indexar los vinilos que tengo (Biblioteca) y los que quiero (Wishlist).

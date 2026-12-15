@@ -1,24 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo placeholder (especificación §5): vinilo estilizado con etiqueta en un color de acento.
-     Lienzo de 108dp; todo el dibujo cabe en la zona segura (círculo de 66dp). -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Disco -->
-    <path android:fillColor="#1F1C19" android:pathData="M24,54a30,30 0,1 0,60 0a30,30 0,1 0,-60 0z" />
-    <!-- Surcos -->
-    <path android:strokeColor="#24FFFFFF" android:strokeWidth="0.8" android:fillColor="#00000000"
-        android:pathData="M28,54a26,26 0,1 0,52 0a26,26 0,1 0,-52 0z" />
-    <path android:strokeColor="#24FFFFFF" android:strokeWidth="0.8" android:fillColor="#00000000"
-        android:pathData="M32,54a22,22 0,1 0,44 0a22,22 0,1 0,-44 0z" />
-    <path android:strokeColor="#24FFFFFF" android:strokeWidth="0.8" android:fillColor="#00000000"
-        android:pathData="M36,54a18,18 0,1 0,36 0a18,18 0,1 0,-36 0z" />
-    <!-- Brillo -->
-    <path android:strokeColor="#40FFFFFF" android:strokeWidth="2" android:strokeLineCap="round"
-        android:fillColor="#00000000" android:pathData="M38,33a27,27 0,0 1,22 -6" />
-    <!-- Etiqueta (coral) y agujero -->
-    <path android:fillColor="#EF5A3C" android:pathData="M43,54a11,11 0,1 0,22 0a11,11 0,1 0,-22 0z" />
-    <path android:fillColor="#F4EEE6" android:pathData="M52,54a2,2 0,1 0,4 0a2,2 0,1 0,-4 0z" />
-</vector>
+<!-- Logo (especificación §5, specs/design/logo.png): vinilo negro con etiqueta amarilla sobre naranja.
+     PNG grande sin densidad (drawable-nodpi): mide 108dp, el lienzo del icono adaptativo, y se
+     estira a lo que ocupe, así se ve nítido también en el splash. El diseño ocupa los 72dp
+     visibles del centro. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="108dp" android:height="108dp" android:gravity="fill" android:drawable="@drawable/ic_launcher_logo" />
+</layer-list>

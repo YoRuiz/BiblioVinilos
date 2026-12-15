@@ -14,17 +14,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bibliovinilo.R
-import com.bibliovinilo.ui.theme.BiblioPalette
 
 /**
- * Logo placeholder (especificación §5): vinilo con etiqueta coral sobre amarillo sol
- * y el nombre "BiblioVinilo". Comparte dibujo con el icono adaptativo.
+ * Logo con el nombre "BiblioVinilo" (especificación §5). Comparte dibujo y fondo con el icono
+ * adaptativo.
  */
 @Composable
 fun BiblioLogo(modifier: Modifier = Modifier, markSize: Dp = 48.dp) {
@@ -35,13 +35,13 @@ fun BiblioLogo(modifier: Modifier = Modifier, markSize: Dp = 48.dp) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            modifier = Modifier.size(markSize).clip(CircleShape).background(BiblioPalette.Sun),
+            modifier = Modifier.size(markSize).clip(CircleShape).background(colorResource(R.color.launcher_background)),
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
+                painter = painterResource(R.drawable.ic_launcher_logo),
                 contentDescription = null,
-                // El vinilo ocupa 60/108 del lienzo adaptativo; se amplía para llenar el círculo.
+                // La zona visible del icono adaptativo son 72 de 108 dp; se amplía para llenar el círculo.
                 modifier = Modifier.requiredSize(markSize * 1.5f),
             )
         }
