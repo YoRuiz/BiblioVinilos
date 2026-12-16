@@ -38,7 +38,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ViewInAr
@@ -246,11 +245,18 @@ fun ReleaseDetailContent(
                 Text(detail.artistDisplay, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 yearsLine(detail.year, detail.originalYear)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                 if (detail.source == CatalogSourceId.DISCOGS) detail.sourceUrl?.let { DiscogsAttribution(it) }
-                AnimatedStatusPill(status, Modifier.padding(top = 6.dp))
+                ReleaseActionRow(
+                    status = status,
+                    saving = saving,
+                    openingSpotify = openingSpotify,
+                    onAddToLibrary = onAddToLibrary,
+                    onAddToWishlist = onAddToWishlist,
+                    onRemove = onRemove,
+                    onOpenSpotify = onOpenSpotify,
+                    // El primer icono queda alineado con el texto: el botón tiene 12 dp de margen.
+                    modifier = Modifier.padding(top = 2.dp).fillMaxWidth().bleed(12.dp),
+                )
             }
-        }
-        item(key = "actions") {
-            ListButtons(status, saving, onAddToLibrary, onAddToWishlist, onRemove)
         }
         if (info.particularities.isNotEmpty()) {
             item(key = "particularities") {
@@ -328,28 +334,18 @@ fun ReleaseDetailContent(
                 }
             }
         }
-        // Enlaces externos: Spotify (RF-11) y la fuente de los datos (RF-04).
-        item(key = "links") {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Fuente de los datos (RF-04). Spotify va en la fila de acciones (RF-11).
+        detail.sourceUrl?.let { url ->
+            item(key = "links") {
                 PillButton(
-                    text = stringResource(if (openingSpotify) R.string.release_spotify_finding else R.string.release_open_spotify),
-                    onClick = onOpenSpotify,
+                    text = stringResource(
+                        R.string.release_view_on,
+                        stringResource(if (detail.source == CatalogSourceId.DISCOGS) R.string.source_discogs else R.string.source_musicbrainz),
+                    ),
+                    onClick = { onOpenSource(url) },
                     style = PillButtonStyle.Outlined,
-                    icon = Icons.Rounded.Album,
-                    enabled = !openingSpotify,
-                    modifier = Modifier.testTag(SPOTIFY_BUTTON),
+                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
                 )
-                detail.sourceUrl?.let { url ->
-                    PillButton(
-                        text = stringResource(
-                            R.string.release_view_on,
-                            stringResource(if (detail.source == CatalogSourceId.DISCOGS) R.string.source_discogs else R.string.source_musicbrainz),
-                        ),
-                        onClick = { onOpenSource(url) },
-                        style = PillButtonStyle.Outlined,
-                        icon = Icons.AutoMirrored.Rounded.OpenInNew,
-                    )
-                }
             }
         }
     }
@@ -416,49 +412,6 @@ private fun yearsLine(year: Int?, originalYear: Int?): String? = when {
     else -> stringResource(R.string.release_years, year, originalYear)
 }
 
-/**
- * Botones de RF-05, RF-06 y RF-08 según dónde esté la edición:
- * - en ninguna lista: añadir a la Biblioteca o a la Wishlist;
- * - en la Wishlist: solo a la Biblioteca, que la mueve (RF-09); no se ofrece repetir (R-01);
- * - en la Biblioteca: no se ofrece añadirla otra vez (R-01); «Añadir a la wishlist» avisa
- *   «Ya lo tienes» sin añadir (R-03);
- * - guardada en una lista: «Borrar de …» (RF-08), con confirmación y «Deshacer».
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ListButtons(
-    status: ListStatus,
-    saving: Boolean,
-    onAddToLibrary: () -> Unit,
-    onAddToWishlist: () -> Unit,
-    onRemove: () -> Unit,
-) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (status != ListStatus.LIBRARY) {
-            PillButton(stringResource(R.string.release_add_library), onAddToLibrary, icon = Icons.Rounded.LibraryMusic, enabled = !saving)
-        }
-        if (status != ListStatus.WISHLIST) {
-            PillButton(
-                stringResource(R.string.release_add_wishlist),
-                onAddToWishlist,
-                style = if (status == ListStatus.LIBRARY) PillButtonStyle.Outlined else PillButtonStyle.Tonal,
-                icon = Icons.Rounded.Favorite,
-                enabled = !saving,
-            )
-        }
-        // RF-08: borrar a la vista, además de los gestos de las listas.
-        if (status != ListStatus.NONE) {
-            PillButton(
-                stringResource(if (status == ListStatus.LIBRARY) R.string.release_remove_library else R.string.release_remove_wishlist),
-                onRemove,
-                style = PillButtonStyle.Outlined,
-                icon = Icons.Rounded.Delete,
-                enabled = !saving,
-            )
-        }
-    }
-}
-
 /** «Data provided by Discogs» enlazado a la edición, como exigen los términos de la API (ADR-005). */
 @Composable
 private fun DiscogsAttribution(url: String) {
@@ -471,38 +424,6 @@ private fun DiscogsAttribution(url: String) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-}
-
-/** El indicador entra con un rebote ligero al añadir la edición (§5: microanimaciones optimistas). */
-@Composable
-private fun AnimatedStatusPill(status: ListStatus, modifier: Modifier = Modifier) {
-    var shown by remember { mutableStateOf(status) }
-    if (status != ListStatus.NONE) shown = status
-    AnimatedVisibility(
-        visible = status != ListStatus.NONE,
-        enter = scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
-        exit = fadeOut(),
-        modifier = modifier,
-    ) {
-        StatusPill(shown)
-    }
-}
-
-@Composable
-private fun StatusPill(status: ListStatus, modifier: Modifier = Modifier) {
-    val (text, color, icon) = when (status) {
-        ListStatus.LIBRARY -> Triple(R.string.release_in_library, BiblioPalette.Sage, Icons.Rounded.LibraryMusic)
-        ListStatus.WISHLIST -> Triple(R.string.release_in_wishlist, BiblioPalette.Bubblegum, Icons.Rounded.Favorite)
-        ListStatus.NONE -> return
-    }
-    val content = if (status == ListStatus.LIBRARY) Color.White else BiblioPalette.Ink
-    Surface(color = color, contentColor = content, shape = CircleShape, modifier = modifier) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.size(8.dp))
-            Text(stringResource(text), style = MaterialTheme.typography.labelLarge)
-        }
-    }
 }
 
 @Composable

@@ -2,7 +2,11 @@ package com.bibliovinilo.ui.release
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -82,7 +86,7 @@ class ReleaseDetailContentTest {
         compose.onNodeWithText("Edición de 2016 · Original de 1973").assertIsDisplayed()
         scrollTo("180 g")
         compose.onNodeWithText("180 g").assertIsDisplayed()
-        compose.onNodeWithText("En tu biblioteca").assertDoesNotExist()
+        compose.onNodeWithContentDescription("En tu biblioteca").assertDoesNotExist()
     }
 
     @Test
@@ -145,89 +149,93 @@ class ReleaseDetailContentTest {
         assertTrue(opened.single().contains("discogs.com/release/9287809"))
     }
 
-    // RF-11: el botón está siempre, también en discos que no están en ninguna lista.
+    private val allActions = listOf(ACTION_IN_LIBRARY, ACTION_IN_WISHLIST, ACTION_ADD_LIBRARY, ACTION_ADD_WISHLIST, ACTION_REMOVE)
+
+    /** Solo están los iconos [present] de la fila (y siempre Spotify). */
+    private fun assertActions(vararg present: String) {
+        allActions.forEach { tag ->
+            if (tag in present) compose.onNodeWithTag(tag).assertIsDisplayed() else compose.onNodeWithTag(tag).assertDoesNotExist()
+        }
+        compose.onNodeWithTag(SPOTIFY_BUTTON).assertIsDisplayed()
+    }
+
+    // RF-04 · Estado A: en la Biblioteca → biblioteca (indicador) y papelera.
     @Test
-    fun spotifyCanBeOpenedFromAnyRecord() {
-        show(status = ListStatus.NONE)
-        scrollTo("Abrir en Spotify")
-        compose.onNodeWithTag(SPOTIFY_BUTTON).assertIsDisplayed().performClick()
+    fun aLibraryRecordShowsStateA() {
+        show(ListStatus.LIBRARY)
+        assertActions(ACTION_IN_LIBRARY, ACTION_REMOVE)
+        compose.onNodeWithContentDescription("En tu biblioteca").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Borrar de la biblioteca").performClick()
+        assertEquals(listOf("remove"), pressed)
+    }
+
+    // RF-04 · Estado B: en la Wishlist → wishlist (indicador), añadir a la biblioteca y papelera.
+    @Test
+    fun aWishlistRecordShowsStateB() {
+        show(ListStatus.WISHLIST)
+        assertActions(ACTION_IN_WISHLIST, ACTION_ADD_LIBRARY, ACTION_REMOVE)
+        compose.onNodeWithContentDescription("En tu wishlist").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Añadir a la biblioteca").performClick()
+        compose.onNodeWithContentDescription("Borrar de la wishlist").performClick()
+        assertEquals(listOf("library", "remove"), pressed)
+        assertEquals(emptyList<String>(), opened)
+    }
+
+    // RF-04 · Estado C: en ninguna lista → añadir a la biblioteca y a la wishlist.
+    @Test
+    fun anUnsavedRecordShowsStateC() {
+        show()
+        assertActions(ACTION_ADD_LIBRARY, ACTION_ADD_WISHLIST)
+        compose.onNodeWithContentDescription("Añadir a la biblioteca").performClick()
+        compose.onNodeWithContentDescription("Añadir a la wishlist").performClick()
+        assertEquals(listOf("library", "wishlist"), pressed)
+    }
+
+    // RF-08 · Escenario: Borrar un disco desde su ficha → la fila pasa al estado C sin salir de la ficha.
+    @Test
+    fun removingFromTheLibraryTurnsTheRowIntoStateC() {
+        var status by mutableStateOf(ListStatus.LIBRARY)
+        compose.setContent {
+            BiblioViniloTheme {
+                ReleaseDetailContent(detail, status, onOpenSource = {}, onRemove = { status = ListStatus.NONE })
+            }
+        }
+        assertActions(ACTION_IN_LIBRARY, ACTION_REMOVE)
+        compose.onNodeWithTag(ACTION_REMOVE).performClick()
+        compose.waitForIdle()
+        assertActions(ACTION_ADD_LIBRARY, ACTION_ADD_WISHLIST)
+    }
+
+    // RF-11: Spotify siempre, a la derecha de la fila.
+    @Test
+    fun spotifyIsAlwaysAtTheRightOfTheRow() {
+        show(ListStatus.WISHLIST)
+        val spotify = compose.onNodeWithTag(SPOTIFY_BUTTON).fetchSemanticsNode().boundsInRoot
+        val remove = compose.onNodeWithTag(ACTION_REMOVE).fetchSemanticsNode().boundsInRoot
+        assertTrue(spotify.left > remove.right)
+        assertEquals(remove.center.y, spotify.center.y, 1f)
+        compose.onNodeWithContentDescription("Abrir en Spotify").performClick()
         assertEquals(listOf("spotify"), pressed)
     }
 
     @Test
-    fun whileTheLinkIsSearchedTheButtonSaysSoAndWaits() {
+    fun whileTheLinkIsSearchedSpotifyWaits() {
         show(openingSpotify = true)
-        scrollTo("Buscando en Spotify")
         compose.onNodeWithTag(SPOTIFY_BUTTON).assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Buscando en Spotify…").assertIsDisplayed()
     }
 
     @Test
-    fun theLibraryIndicatorIsShown() {
-        show(ListStatus.LIBRARY)
-        compose.onNodeWithText("En tu biblioteca").assertIsDisplayed()
-    }
-
-    @Test
-    fun theWishlistIndicatorIsShown() {
-        show(ListStatus.WISHLIST)
-        compose.onNodeWithText("En tu wishlist").assertIsDisplayed()
-        assertEquals(emptyList<String>(), opened)
-    }
-
-    // RF-05 / RF-06: botones según la lista en la que esté la edición.
-    @Test
-    fun aNewEditionOffersBothLists() {
-        show()
-        compose.onNodeWithText("Añadir a mi biblioteca").performClick()
-        compose.onNodeWithText("Añadir a la wishlist").performClick()
-        assertEquals(listOf("library", "wishlist"), pressed)
-    }
-
-    @Test
-    fun aWishlistEditionOnlyOffersTheLibrary() {
-        show(ListStatus.WISHLIST)
-        compose.onNodeWithText("Añadir a la wishlist").assertDoesNotExist()
-        compose.onNodeWithText("Añadir a mi biblioteca").performClick()
-        assertEquals(listOf("library"), pressed)
-    }
-
-    // RF-05 · Escenario: La edición ya está en la Biblioteca → no se ofrece "Añadir a mi biblioteca" (R-01).
-    @Test
-    fun aLibraryEditionIsNotOfferedAgain() {
-        show(ListStatus.LIBRARY)
-        compose.onNodeWithText("Añadir a mi biblioteca").assertDoesNotExist()
-        compose.onNodeWithText("Añadir a la wishlist").assertIsDisplayed()
-    }
-
-    // RF-08 · Escenario: Borrar un disco desde su ficha (el botón, a la vista)
-    @Test
-    fun aLibraryRecordCanBeRemovedFromItsSheet() {
-        show(ListStatus.LIBRARY)
-        compose.onNodeWithText("Borrar de la wishlist").assertDoesNotExist()
-        compose.onNodeWithText("Borrar de la biblioteca").performClick()
-        assertEquals(listOf("remove"), pressed)
-    }
-
-    @Test
-    fun aWishlistRecordCanBeRemovedFromItsSheet() {
-        show(ListStatus.WISHLIST)
-        compose.onNodeWithText("Borrar de la biblioteca").assertDoesNotExist()
-        compose.onNodeWithText("Borrar de la wishlist").performClick()
-        assertEquals(listOf("remove"), pressed)
-    }
-
-    @Test
-    fun anUnsavedRecordHasNothingToRemove() {
-        show()
-        compose.onNodeWithText("Borrar de la biblioteca").assertDoesNotExist()
-        compose.onNodeWithText("Borrar de la wishlist").assertDoesNotExist()
-    }
-
-    @Test
-    fun buttonsAreDisabledWhileSaving() {
+    fun actionsAreDisabledWhileSaving() {
         show(saving = true)
-        compose.onNodeWithText("Añadir a mi biblioteca").assertIsNotEnabled()
-        compose.onNodeWithText("Añadir a la wishlist").assertIsNotEnabled()
+        compose.onNodeWithTag(ACTION_ADD_LIBRARY).assertIsNotEnabled()
+        compose.onNodeWithTag(ACTION_ADD_WISHLIST).assertIsNotEnabled()
+    }
+
+    @Test
+    fun theSpotifyButtonIsNoLongerAtTheBottom() {
+        show()
+        compose.onNodeWithText("Abrir en Spotify").assertDoesNotExist()
     }
 
     // ADR-005: atribución obligatoria junto a los datos de Discogs.

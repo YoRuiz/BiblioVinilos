@@ -15,6 +15,7 @@ MusicBrainz, que la app ya usa como catálogo de respaldo, guarda enlaces de Spo
 - Si no hay enlace, el botón abre una búsqueda en Spotify con artista y título (decisión del propietario, 2026-12-16), en lugar de ocultarlo.
 - Se quita el paso intermedio de «enlace al artista» de la versión aplazada de RF-11.
 - El resultado se guarda con la edición (migración de Room 1 → 2) y se reintenta a los 30 días si no se encontró.
+- **Icono (2026-12-16):** en la ficha el enlace es el icono oficial de Spotify (descargado de developer.spotify.com, `res/drawable/ic_spotify.xml`, trazado sin modificar) en su verde `#1ED760`. Sus normas de marca no permiten cambiarle el color; el propietario prefiere el verde al monocromo, aunque las normas lo recomiendan sobre fondo blanco o negro y la app usa crema y marrón.
 
 ## Consecuencias
 - Cada ficha nueva hace unas pocas consultas a MusicBrainz (1 por segundo), una sola vez por edición guardada.

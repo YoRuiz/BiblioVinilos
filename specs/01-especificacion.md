@@ -74,28 +74,36 @@ Mostrar toda la información disponible:
 - **Disco:** artista(s), título, portada (y contraportada/galería si existe), año de la edición y año original, géneros y estilos, lista de canciones con duraciones y caras (A1, A2, B1…), créditos.
 - **Edición:** país, sello(s), nº de catálogo, código(s) de barras, formato (LP/EP/single, 7"/10"/12", rpm, nº de discos).
 - **Particularidades:** color de vinilo, gramaje, limitada/numerada, gatefold, picture disc, reedición/remaster, insertos, notas de la edición, identificadores de matriz.
-- Indicador de si ya está en Biblioteca o Wishlist.
+- **Fila de acciones** debajo de «Data provided by Discogs» (revisión 2026-12-16, decisión del propietario): solo iconos, uno detrás de otro, sin fondo. Si no se dice otro color, en el gris de los iconos inactivos de la barra inferior. Los de «añadir» son el mismo icono con un «+» pequeño en la esquina inferior derecha.
+  | Estado | Iconos, de izquierda a derecha |
+  |--------|-------------------------------|
+  | **A** · En la Biblioteca | Biblioteca en **verde** (indica dónde está) · Papelera |
+  | **B** · En la Wishlist | Wishlist en **rosa** (indica dónde está) · Añadir a la biblioteca · Papelera |
+  | **C** · En ninguna lista | Añadir a la biblioteca · Añadir a la wishlist |
+  - En los tres estados, a la derecha de la misma fila, el icono de Spotify (RF-11).
+  - Los iconos de color solo indican la lista; no hacen nada al pulsarlos. Cada icono lleva su nombre para el lector de pantalla y lo muestra al mantenerlo pulsado.
+  - La fila sigue el estado al momento: si se borra el disco desde la ficha, pasa al estado C; si se añade, al A o al B.
 - Enlace "Ver en Discogs/MusicBrainz" (fuente de los datos).
 - Si los datos vienen de Discogs, aviso "Data provided by Discogs" enlazado a la página de la edición en discogs.com (términos de la API, ADR-005).
-- Botón «Abrir en Spotify» (RF-11).
+- Icono de Spotify en la fila de acciones (RF-11).
 
 ### RF-05 · Añadir a la Biblioteca
 ```gherkin
 Escenario: Añadir edición nueva
   Dada la ficha de una edición que no está en ninguna lista
-  Cuando pulso "Añadir a mi biblioteca"
+  Cuando pulso el icono "Añadir a la biblioteca"
   Entonces se guarda localmente con todos sus datos e imágenes
-  Y la ficha muestra "En tu biblioteca"
+  Y la ficha muestra el icono de la biblioteca en verde (estado A)
 
 Escenario: La edición está en la Wishlist
   Dada una edición que está en mi Wishlist
-  Cuando pulso "Añadir a mi biblioteca"
+  Cuando pulso el icono "Añadir a la biblioteca"
   Entonces se ejecuta RF-09 (mover de Wishlist a Biblioteca)
 
 Escenario: La edición ya está en la Biblioteca
   Dada una edición que ya está en mi Biblioteca
   Cuando abro su ficha
-  Entonces no se ofrece "Añadir a mi biblioteca" (R-01)
+  Entonces no se ofrece "Añadir a la biblioteca" (R-01)
 ```
 
 ### RF-06 · Añadir a la Wishlist
@@ -130,15 +138,15 @@ Reglas:
 - Borrar de la Biblioteca y de la Wishlist de forma independiente.
 - Confirmación antes de borrar, con opción "Deshacer" durante unos segundos.
 - Borrar de una lista no afecta a la otra.
-- Se borra desde la ficha del disco, con el botón visible «Borrar de la biblioteca» o «Borrar de la wishlist», y también desde las listas (mantener pulsado en la estantería, deslizar a la izquierda en la lista).
+- Se borra desde la ficha del disco, con el icono de la papelera de su fila de acciones (RF-04), y también desde las listas (mantener pulsado en la estantería, deslizar a la izquierda en la lista).
 
 ```gherkin
 Escenario: Borrar un disco desde su ficha
   Dado un disco de mi Biblioteca
-  Cuando abro su ficha y pulso "Borrar de la biblioteca"
+  Cuando abro su ficha y pulso la papelera
   Y confirmo
   Entonces deja de estar en mi Biblioteca
-  Y la ficha vuelve a ofrecer "Añadir a la biblioteca" y "Añadir a la wishlist"
+  Y la ficha pasa al estado C: "Añadir a la biblioteca" y "Añadir a la wishlist"
   Y veo un aviso con "Deshacer"
 
 Escenario: Deshacer desde la ficha
@@ -209,7 +217,9 @@ Escenario: Móvil que no puede con el 3D
 ### RF-11 · Enlace a Spotify
 > Revisión 2026-12-16: reactivado. El enlace sale de MusicBrainz, sin la API de Spotify (que exige Premium al propietario), ADR-009. Solo interesa llegar al álbum; que se pueda reproducir depende de la cuenta de Spotify de cada persona, y la app no lo comprueba.
 
-- La ficha (RF-04) muestra siempre el botón **«Abrir en Spotify»**.
+- La ficha (RF-04) muestra siempre el **icono de Spotify** a la derecha de su fila de acciones, con el nombre «Abrir en Spotify» para el lector de pantalla.
+  - Es el icono oficial de Spotify en su verde (`#1ED760`), sin modificar, como piden sus normas de marca (decisión del propietario, 2026-12-16; ADR-009).
+  - Mientras se busca el enlace, si se pulsa, el icono se atenúa y el álbum se abre en cuanto se encuentra.
 - Al pulsarlo:
   1. Si se conoce el **álbum** en Spotify, se abre el álbum.
   2. Si no, se abre una **búsqueda en Spotify** con el artista y el título (decisión del propietario, 2026-12-16).
@@ -227,18 +237,18 @@ Escenario: Móvil que no puede con el 3D
 ```gherkin
 Escenario: Álbum encontrado
   Dado una edición cuyo álbum tiene enlace de Spotify en MusicBrainz
-  Cuando pulso "Abrir en Spotify" en su ficha
+  Cuando pulso el icono de Spotify en su ficha
   Entonces se abre ese álbum en Spotify
 
 Escenario: Álbum no encontrado
   Dado una edición cuyo álbum no tiene enlace de Spotify en MusicBrainz
-  Cuando pulso "Abrir en Spotify"
+  Cuando pulso el icono de Spotify
   Entonces se abre la búsqueda de Spotify con el artista y el título
 
 Escenario: Coincidencia no fiable
   Dado una edición sin código de barras que MusicBrainz no reconoce
   Y la búsqueda por artista y título devuelve otro título
-  Cuando pulso "Abrir en Spotify"
+  Cuando pulso el icono de Spotify
   Entonces se abre la búsqueda de Spotify, no ese otro álbum
 
 Escenario: Resultado guardado
@@ -253,7 +263,7 @@ Escenario: Reintento pasados 30 días
 
 Escenario: Sin conexión
   Dado que no hay conexión
-  Cuando pulso "Abrir en Spotify"
+  Cuando pulso el icono de Spotify
   Entonces se abre la búsqueda de Spotify sin mensaje de error
   Y no se guarda el resultado
 ```
