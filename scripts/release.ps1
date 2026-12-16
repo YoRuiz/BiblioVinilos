@@ -43,5 +43,11 @@ $apksigner = Get-ChildItem (Join-Path $sdk "build-tools") -Directory |
 & $apksigner verify --print-certs $apk | Select-String "SHA-256"
 if ($LASTEXITCODE -ne 0) { throw "El APK no pasa la verificación de firma" }
 
+# Versión del APK generado, para no confundirlo con uno anterior.
+$aapt2 = Join-Path (Split-Path $apksigner) "aapt2.exe"
+$badging = & $aapt2 dump badging $apk | Select-Object -First 1
+$version = [regex]::Match($badging, "versionCode='(\d+)' versionName='([^']*)'")
+
 Write-Host ""
 Write-Host "APK firmado: $apk"
+Write-Host "Versión: $($version.Groups[2].Value) (versionCode $($version.Groups[1].Value))"

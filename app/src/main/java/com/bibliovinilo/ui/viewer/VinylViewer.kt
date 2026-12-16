@@ -1,5 +1,9 @@
 package com.bibliovinilo.ui.viewer
 
+import kotlin.math.sin
+import kotlin.math.cos
+import kotlin.math.PI
+import dev.romainguy.kotlin.math.Float2
 import android.graphics.Bitmap
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -91,8 +95,11 @@ fun VinylViewer(
     // createTextureInstance(textura, opaco, metálico, rugosidad, reflectancia).
     // Sin destrucción explícita: el MaterialLoader libera las suyas al salir del visor.
     // Poco brillo: con más reflectancia el negro salía gris claro y la etiqueta lavada (sobre todo en tema oscuro).
-    val faceMaterial = remember(materialLoader) {
-        materialLoader.createTextureInstance(textures.face, false, 0f, FACE_ROUGHNESS, FACE_REFLECTANCE)
+    // Opaca salvo en los traslúcidos: así cada disco tapa de verdad al de detrás (prueba de
+    // profundidad) sea cual sea el orden de dibujo. El agujero central sale oscuro, como uno real.
+    val opaqueFace = vinyl.finish != VinylFinish.TRANSLUCENT
+    val faceMaterial = remember(materialLoader, opaqueFace) {
+        materialLoader.createTextureInstance(textures.face, opaqueFace, 0f, FACE_ROUGHNESS, FACE_REFLECTANCE)
     }
     // La portada sin iluminación: sale con sus colores reales también con RenderQuality.Performance,
     // que apaga el posprocesado y oscurecía la imagen (ADR-007).
@@ -164,15 +171,22 @@ fun VinylViewer(
                 materialInstance = edgeMaterial,
                 rotation = Float3(90f, 0f, 0f),
             )
-            PlaneNode(
-                size = Float3(DISC_RADIUS * 2, DISC_RADIUS * 2, 0f),
+            // Caras redondas, no cuadradas: con varios discos, las esquinas transparentes de un
+            // cuadrado tapaban al disco de detrás y se veían como cuñas grises (T-64).
+            // La forma está en el cuadrado [0, 2R] para que su UV (posición × escala) vaya de 0 a 1
+            // como la del plano; la posición la devuelve al centro del disco.
+            ShapeNode(
+                polygonPath = DISC_OUTLINE,
+                uvScale = Float2(1f / (DISC_RADIUS * 2)),
                 materialInstance = faceMaterial,
-                position = Float3(0f, 0f, DISC_THICKNESS / 2 + 0.0003f),
+                position = Float3(-DISC_RADIUS, -DISC_RADIUS, DISC_THICKNESS / 2 + 0.0003f),
             )
-            PlaneNode(
-                size = Float3(DISC_RADIUS * 2, DISC_RADIUS * 2, 0f),
+            ShapeNode(
+                polygonPath = DISC_OUTLINE,
+                uvScale = Float2(1f / (DISC_RADIUS * 2)),
                 materialInstance = faceMaterial,
-                position = Float3(0f, 0f, -DISC_THICKNESS / 2 - 0.0003f),
+                // Girada media vuelta para mirar hacia atrás: x pasa a ser -x, de ahí el +R.
+                position = Float3(DISC_RADIUS, -DISC_RADIUS, -DISC_THICKNESS / 2 - 0.0003f),
                 rotation = Float3(0f, 180f, 0f),
             )
         }
@@ -304,4 +318,10 @@ internal const val DISC_RADIUS = 0.15f
 internal const val DISC_X = 0.24f
 private const val DISC_THICKNESS = 0.0015f
 private const val DISC_SIDES = 96
+
+/** Contorno de la cara del disco: círculo de [DISC_RADIUS] centrado en (R, R), en sentido antihorario. */
+private val DISC_OUTLINE: List<Float2> = List(DISC_SIDES) { side ->
+    val angle = 2 * PI * side / DISC_SIDES
+    Float2(DISC_RADIUS * (1 + cos(angle).toFloat()), DISC_RADIUS * (1 + sin(angle).toFloat()))
+}
 private const val SPIN_DEGREES_PER_SECOND = 200f // 33⅓ rpm
