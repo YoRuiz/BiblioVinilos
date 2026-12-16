@@ -32,6 +32,26 @@ data class MbRelease(
     @SerialName("release-group") val releaseGroup: MbReleaseGroup? = null,
     val media: List<MbMedium> = emptyList(),
     val genres: List<MbGenre> = emptyList(),
+    /** Con `inc=url-rels`: enlaces externos de la edición (Spotify, Discogs…). */
+    val relations: List<MbRelation> = emptyList(),
+)
+
+@Serializable
+data class MbRelation(
+    val url: MbUrl? = null,
+    val release: MbRelease? = null,
+    @SerialName("release_group") val releaseGroup: MbReleaseGroup? = null,
+)
+
+@Serializable
+data class MbUrl(val resource: String = "")
+
+@Serializable
+data class MbUrlLookup(val relations: List<MbRelation> = emptyList())
+
+@Serializable
+data class MbReleaseGroupSearchResponse(
+    @SerialName("release-groups") val releaseGroups: List<MbReleaseGroup> = emptyList(),
 )
 
 @Serializable
@@ -56,6 +76,8 @@ data class MbLabel(val name: String = "")
 @Serializable
 data class MbReleaseGroup(
     val id: String = "",
+    val title: String = "",
+    @SerialName("artist-credit") val artistCredit: List<MbArtistCredit> = emptyList(),
     @SerialName("primary-type") val primaryType: String? = null,
     @SerialName("first-release-date") val firstReleaseDate: String? = null,
     val genres: List<MbGenre> = emptyList(),

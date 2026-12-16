@@ -74,9 +74,11 @@
 - [ ] **T-81** ⏸️ Aplazada el 2026-12-15 por decisión del propietario: sin E2E con Maestro por ahora; el flujo lo cubren las pruebas de pantalla y de navegación.
 - [ ] **T-82** Prueba de actualización: instalar la versión N, añadir discos, instalar N+1 → los datos siguen ahí. [RNF-11]
 
+## Fase 9 · Spotify (reactivada el 2026-12-16, ADR-009)
+- [x] **T-S1** Resolución del enlace de Spotify vía MusicBrainz. [RF-11] — _Hecho 2026-12-16 (`data/catalog/musicbrainz/MusicBrainzSpotifyFinder.kt`, `domain/spotify`). Orden: release group propio, master de Discogs, edición de Discogs, código de barras (cualquier formato; UPC y EAN se igualan) y artista + título con coincidencia fiable; enlace de cualquiera de sus ediciones, hasta 300. Tests con respuestas reales grabadas el 2026-12-16._
+- [ ] **T-S2** ~~Resolución vía API de Spotify~~ — Descartada el 2026-12-16: exige Premium al propietario y no hace falta para enlazar el álbum (ADR-009). [RF-11]
+- [x] **T-S3** Botón "Abrir en Spotify", búsqueda de respaldo y caché del resultado (migración de Room 1 → 2). [RF-11, RNF-11] — _Hecho 2026-12-16 (`CachedSpotifyLinkResolver`, `AutoMigration` 1 → 2, botón en la ficha junto a «Ver en Discogs»). El enlace se busca al abrir la ficha; si se pulsa antes, el botón dice «Buscando en Spotify…» y abre en cuanto llega. Comprobado en el emulador con la base de datos antigua: migra sin perder discos, guarda el álbum de folklore (`2fenSS68…`, confirmado con el oEmbed de Spotify) y, sin la app de Spotify, abre el navegador. Unitarios 223, instrumentados 168, lint 0._
+
 ## ⏸️ Aplazadas
-- [ ] **T-S1** Resolución del enlace de Spotify vía MusicBrainz. [RF-11]
-- [ ] **T-S2** Resolución vía API de Spotify (requiere Premium). [RF-11]
-- [ ] **T-S3** Botón "Abrir en Spotify" y caché del resultado. [RF-11]
 - [ ] **T-B1** Exportar ZIP e importar (fusionar/reemplazar). [RF-12]
 - [ ] **T-B2** Reglas de Auto Backup y verificación de restauración. [RF-12]

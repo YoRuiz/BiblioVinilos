@@ -1,6 +1,6 @@
 # ADR-003 · Integración con Spotify aplazada
 
-- **Estado:** aceptado
+- **Estado:** sustituido por ADR-009 (2026-12-16)
 - **Fecha:** 2026-12-14
 - **Requisitos:** RF-11, T-S1…T-S3
 

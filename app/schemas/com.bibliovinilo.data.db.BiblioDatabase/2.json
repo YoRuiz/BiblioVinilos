@@ -1,0 +1,276 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "f4232022d943811220af4341f24fd275",
+    "entities": [
+      {
+        "tableName": "release",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `source` TEXT NOT NULL, `external_id` TEXT NOT NULL, `master_id` TEXT, `title` TEXT NOT NULL, `artist_display` TEXT NOT NULL, `artist_sort` TEXT NOT NULL, `is_various` INTEGER NOT NULL DEFAULT 0, `year` INTEGER, `original_year` INTEGER, `country` TEXT, `labels_json` TEXT, `barcodes_json` TEXT, `format_json` TEXT, `vinyl_color` TEXT, `vinyl_color_hex` TEXT, `particularities_json` TEXT, `title_sort` TEXT NOT NULL, `genres_json` TEXT, `styles_json` TEXT, `tracklist_json` TEXT, `credits_json` TEXT, `notes` TEXT, `cover_local_path` TEXT, `label_image_local_path` TEXT, `images_json` TEXT, `raw_json` TEXT, `fetched_at` INTEGER NOT NULL, `spotify_album_url` TEXT, `spotify_checked_at` INTEGER, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "externalId",
+            "columnName": "external_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "masterId",
+            "columnName": "master_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "artistDisplay",
+            "columnName": "artist_display",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "artistSort",
+            "columnName": "artist_sort",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isVarious",
+            "columnName": "is_various",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "year",
+            "columnName": "year",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "originalYear",
+            "columnName": "original_year",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "country",
+            "columnName": "country",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "labelsJson",
+            "columnName": "labels_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "barcodesJson",
+            "columnName": "barcodes_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "formatJson",
+            "columnName": "format_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "vinylColor",
+            "columnName": "vinyl_color",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "vinylColorHex",
+            "columnName": "vinyl_color_hex",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "particularitiesJson",
+            "columnName": "particularities_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "titleSort",
+            "columnName": "title_sort",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "genresJson",
+            "columnName": "genres_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "stylesJson",
+            "columnName": "styles_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tracklistJson",
+            "columnName": "tracklist_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "creditsJson",
+            "columnName": "credits_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "coverLocalPath",
+            "columnName": "cover_local_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "labelImageLocalPath",
+            "columnName": "label_image_local_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "imagesJson",
+            "columnName": "images_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "rawJson",
+            "columnName": "raw_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fetchedAt",
+            "columnName": "fetched_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "spotifyAlbumUrl",
+            "columnName": "spotify_album_url",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "spotifyCheckedAt",
+            "columnName": "spotify_checked_at",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_release_source_external_id",
+            "unique": true,
+            "columnNames": [
+              "source",
+              "external_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_release_source_external_id` ON `${TABLE_NAME}` (`source`, `external_id`)"
+          }
+        ]
+      },
+      {
+        "tableName": "collection_item",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `release_id` TEXT NOT NULL, `list` TEXT NOT NULL, `added_at` INTEGER NOT NULL, `moved_to_library_at` INTEGER, `note` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`release_id`) REFERENCES `release`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "releaseId",
+            "columnName": "release_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "list",
+            "columnName": "list",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "addedAt",
+            "columnName": "added_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "movedToLibraryAt",
+            "columnName": "moved_to_library_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_collection_item_release_id",
+            "unique": true,
+            "columnNames": [
+              "release_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_collection_item_release_id` ON `${TABLE_NAME}` (`release_id`)"
+          },
+          {
+            "name": "index_collection_item_list",
+            "unique": false,
+            "columnNames": [
+              "list"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_collection_item_list` ON `${TABLE_NAME}` (`list`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "release",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "release_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f4232022d943811220af4341f24fd275')"
+    ]
+  }
+}

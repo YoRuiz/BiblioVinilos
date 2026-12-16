@@ -21,7 +21,7 @@ Este proyecto se desarrolla con **Spec-Driven Development (SDD)**. La especifica
 ## Alcance actual
 
 - **Solo Android.** No generes código, configuración ni dependencias para iOS.
-- **Spotify aplazado** (RF-11 y tareas T-S*). No lo implementes hasta que la spec lo reactive.
+- **Spotify** (RF-11): solo el enlace al álbum vía MusicBrainz, sin la API de Spotify (ADR-009). Nada de cuentas, tokens ni SDK de Spotify.
 - **Copia de seguridad aplazada** (RF-12 y tareas T-B*). Ídem.
 - **Diseño:** sigue la identidad visual de la especificación §5 y la referencia `specs/design/referencia-biblioteca.png`. Sin colores dinámicos del sistema.
 

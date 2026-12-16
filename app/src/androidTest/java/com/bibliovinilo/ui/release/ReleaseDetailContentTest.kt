@@ -40,7 +40,7 @@ class ReleaseDetailContentTest {
 
     private val pressed = mutableListOf<String>()
 
-    private fun show(status: ListStatus = ListStatus.NONE, saving: Boolean = false) = compose.setContent {
+    private fun show(status: ListStatus = ListStatus.NONE, saving: Boolean = false, openingSpotify: Boolean = false) = compose.setContent {
         BiblioViniloTheme {
             ReleaseDetailContent(
                 detail,
@@ -51,6 +51,8 @@ class ReleaseDetailContentTest {
                 onAddToWishlist = { pressed += "wishlist" },
                 onRemove = { pressed += "remove" },
                 onView3d = { pressed += "3d" },
+                openingSpotify = openingSpotify,
+                onOpenSpotify = { pressed += "spotify" },
             )
         }
     }
@@ -141,6 +143,22 @@ class ReleaseDetailContentTest {
         scrollTo("Ver en Discogs")
         compose.onNodeWithText("Ver en Discogs").performClick()
         assertTrue(opened.single().contains("discogs.com/release/9287809"))
+    }
+
+    // RF-11: el botón está siempre, también en discos que no están en ninguna lista.
+    @Test
+    fun spotifyCanBeOpenedFromAnyRecord() {
+        show(status = ListStatus.NONE)
+        scrollTo("Abrir en Spotify")
+        compose.onNodeWithTag(SPOTIFY_BUTTON).assertIsDisplayed().performClick()
+        assertEquals(listOf("spotify"), pressed)
+    }
+
+    @Test
+    fun whileTheLinkIsSearchedTheButtonSaysSoAndWaits() {
+        show(openingSpotify = true)
+        scrollTo("Buscando en Spotify")
+        compose.onNodeWithTag(SPOTIFY_BUTTON).assertIsNotEnabled()
     }
 
     @Test

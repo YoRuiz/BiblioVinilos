@@ -1,5 +1,7 @@
 package com.bibliovinilo.data.catalog.musicbrainz
 
+import com.bibliovinilo.domain.sort.SortKeys
+
 /**
  * Consultas Lucene para la búsqueda de MusicBrainz.
  *
@@ -14,6 +16,13 @@ internal object MusicBrainzQueries {
     private val SPECIAL = Regex("""([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)""")
 
     fun barcode(code: String) = "barcode:$code AND $VINYL_FILTER"
+
+    /** Cualquier formato: para llegar al álbum de la edición y su enlace de Spotify (RF-11). */
+    fun anyBarcode(code: String) = "barcode:$code"
+
+    /** Álbum por título y artista exactos (frase); la coincidencia fiable se comprueba después (RF-11). */
+    fun releaseGroup(artist: String, title: String) =
+        "releasegroup:\"${escapePhrase(title)}\" AND artist:\"${escapePhrase(SortKeys.stripDisambiguation(artist))}\""
 
     /** Cada palabra debe aparecer en el título o en el artista. */
     fun text(query: String?, catno: String?): String {

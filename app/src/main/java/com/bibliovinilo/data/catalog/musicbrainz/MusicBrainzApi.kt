@@ -27,6 +27,30 @@ interface MusicBrainzApi {
         @Query("fmt") format: String = "json",
     ): MbBrowseResponse
 
+    /** Búsqueda Lucene de álbumes (release groups), para el enlace de Spotify por artista y título (RF-11). */
+    @GET("release-group")
+    suspend fun searchReleaseGroups(
+        @Query("query") query: String,
+        @Query("limit") limit: Int = SPOTIFY_SEARCH_SIZE,
+        @Query("fmt") format: String = "json",
+    ): MbReleaseGroupSearchResponse
+
+    /** Qué hay en MusicBrainz enlazado a una URL externa (p. ej. una página de Discogs). 404 si nada (RF-11). */
+    @GET("url")
+    suspend fun lookupUrl(
+        @Query("resource") resource: String,
+        @Query("inc") include: String = "release-group-rels+release-rels",
+        @Query("fmt") format: String = "json",
+    ): MbUrlLookup
+
+    /** Una edición con su release group, sin el resto de la ficha (RF-11). */
+    @GET("release/{mbid}")
+    suspend fun lookupReleaseGroup(
+        @Path("mbid") mbid: String,
+        @Query("inc") include: String = "release-groups",
+        @Query("fmt") format: String = "json",
+    ): MbRelease
+
     /** Cuerpo en bruto: se guarda tal cual en `raw_json` (P-04). */
     @GET("release/{mbid}")
     suspend fun getRelease(
@@ -39,6 +63,7 @@ interface MusicBrainzApi {
         const val BASE_URL = "https://musicbrainz.org/ws/2/"
         const val SEARCH_PAGE_SIZE = 25
         const val BROWSE_PAGE_SIZE = 100
+        const val SPOTIFY_SEARCH_SIZE = 5
     }
 }
 

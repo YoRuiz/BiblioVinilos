@@ -73,11 +73,13 @@ interface CatalogProvider {
 - Sin autenticación; límite ~1 petición/segundo con User-Agent identificativo.
 - `GET /ws/2/release?query=barcode:{ean}&fmt=json`; portadas desde Cover Art Archive.
 
-### 3.3 Spotify — ⏸️ aplazado
-RF-11 queda fuera de v1 (el tier Personal de la API exige Spotify Premium al propietario). Cuando se retome:
-- Primer intento sin API de Spotify: relaciones de URL de MusicBrainz (a veces incluyen el enlace de Spotify del álbum o del artista).
-- Después, API de Spotify si se dispone de Premium.
-- Se implementará como un nuevo adaptador `SpotifyLinkResolver` + una migración que añada `spotify_url`, `spotify_kind` y `spotify_checked_at` a `release`.
+### 3.3 Spotify — enlace vía MusicBrainz (ADR-009)
+- **Sin API de Spotify:** su nivel Personal exige Premium al propietario y el Business, ser empresa (documentación revisada el 2026-12-16). Sin cuentas, tokens ni secretos de Spotify.
+- Puerto `SpotifyLinkResolver` (dominio) y adaptador sobre la API de MusicBrainz que ya usa el catálogo (mismo cliente, User-Agent y límite de 1 petición/s):
+  - Álbum (release group): de la propia edición si es de MusicBrainz; si es de Discogs, `GET /ws/2/url?resource=https://www.discogs.com/master/{id}` y, si no, `…/release/{id}` (`inc=release-group-rels+release-rels`; 404 = nada enlazado); si no, `GET /ws/2/release?query=barcode:{ean}`; si no, `GET /ws/2/release-group?query=…` por artista y título con coincidencia fiable.
+  - Enlace: `GET /ws/2/release?release-group={id}&inc=url-rels` (hasta 3 páginas de 100) y la primera URL `open.spotify.com/album/…`.
+- Búsqueda de respaldo: `https://open.spotify.com/search/{artista título}`. Ambas URLs se abren con un `Intent` de Android: la app de Spotify las recoge si está instalada; si no, el navegador.
+- Migración de Room 1 → 2 que añade a `release`: `spotify_album_url` (texto, nulo si no se encontró) y `spotify_checked_at` (fecha de la última búsqueda, nula si nunca). Test de migración (RNF-11).
 
 ### 3.4 Seguridad del token (ADR-006)
 - Cada persona introduce su token en la bienvenida (RF-14). Antes de guardarlo se comprueba con una búsqueda ligera en el catálogo: 200 → válido; 401 → no válido; sin respuesta → falta conexión.

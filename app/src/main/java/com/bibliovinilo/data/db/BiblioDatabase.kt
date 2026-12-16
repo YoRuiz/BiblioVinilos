@@ -1,5 +1,6 @@
 package com.bibliovinilo.data.db
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -10,8 +11,10 @@ import androidx.room.TypeConverters
  */
 @Database(
     entities = [ReleaseEntity::class, CollectionItemEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    // 1 → 2: columnas del enlace de Spotify en `release` (RF-11), nulas en las filas que ya había.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class BiblioDatabase : RoomDatabase() {

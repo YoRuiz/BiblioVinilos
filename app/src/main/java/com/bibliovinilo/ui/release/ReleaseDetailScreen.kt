@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ViewInAr
@@ -50,6 +51,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,7 +111,15 @@ fun ReleaseDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val confirmingRemoval by viewModel.confirmingRemoval.collectAsStateWithLifecycle()
+    val openUrl by viewModel.openUrl.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
+    // RF-11: un Intent normal; la app de Spotify recoge open.spotify.com si está instalada, si no el navegador.
+    LaunchedEffect(openUrl) {
+        openUrl?.let { url ->
+            viewModel.urlOpened()
+            runCatching { uriHandler.openUri(url) }
+        }
+    }
     val snackbar = remember { SnackbarHostState() }
     val loaded = state as? ReleaseDetailState.Loaded
     DetailMessageEffect(
@@ -152,6 +162,8 @@ fun ReleaseDetailScreen(
                     onAddToWishlist = viewModel::addToWishlist,
                     onRemove = viewModel::requestRemove,
                     onView3d = { onView3d(current.detail.source, current.detail.externalId) },
+                    openingSpotify = current.openingSpotify,
+                    onOpenSpotify = viewModel::openSpotify,
                 )
             }
         }
@@ -217,6 +229,8 @@ fun ReleaseDetailContent(
     onAddToWishlist: () -> Unit = {},
     onRemove: () -> Unit = {},
     onView3d: () -> Unit = {},
+    openingSpotify: Boolean = false,
+    onOpenSpotify: () -> Unit = {},
 ) {
     val info = remember(detail) { ReleaseInfo.of(detail) }
     LazyColumn(
@@ -314,18 +328,28 @@ fun ReleaseDetailContent(
                 }
             }
         }
-        // Enlaces externos. Aquí irá también el enlace a Spotify cuando RF-11 se reactive.
-        detail.sourceUrl?.let { url ->
-            item(key = "links") {
+        // Enlaces externos: Spotify (RF-11) y la fuente de los datos (RF-04).
+        item(key = "links") {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PillButton(
-                    text = stringResource(
-                        R.string.release_view_on,
-                        stringResource(if (detail.source == CatalogSourceId.DISCOGS) R.string.source_discogs else R.string.source_musicbrainz),
-                    ),
-                    onClick = { onOpenSource(url) },
+                    text = stringResource(if (openingSpotify) R.string.release_spotify_finding else R.string.release_open_spotify),
+                    onClick = onOpenSpotify,
                     style = PillButtonStyle.Outlined,
-                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    icon = Icons.Rounded.Album,
+                    enabled = !openingSpotify,
+                    modifier = Modifier.testTag(SPOTIFY_BUTTON),
                 )
+                detail.sourceUrl?.let { url ->
+                    PillButton(
+                        text = stringResource(
+                            R.string.release_view_on,
+                            stringResource(if (detail.source == CatalogSourceId.DISCOGS) R.string.source_discogs else R.string.source_musicbrainz),
+                        ),
+                        onClick = { onOpenSource(url) },
+                        style = PillButtonStyle.Outlined,
+                        icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    )
+                }
             }
         }
     }
@@ -333,6 +357,7 @@ fun ReleaseDetailContent(
 
 /** Etiqueta de la lista de la ficha, para las pruebas de pantalla. */
 const val RELEASE_DETAIL_LIST = "release_detail_list"
+const val SPOTIFY_BUTTON = "spotify_button"
 
 private const val CREDITS_VISIBLE = 6
 private const val IDENTIFIERS_VISIBLE = 4

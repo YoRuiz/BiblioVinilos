@@ -1,7 +1,7 @@
 # 01 · Especificación funcional — BiblioVinilos v1
 
 > QUÉ hace la app. No contiene decisiones técnicas (ver `02-plan-tecnico.md`).
-> Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazados: RF-11 (Spotify) y RF-12 (copia de seguridad).
+> Estado: **v1.0** — todas las preguntas abiertas resueltas (2026-12-14). Aplazado: RF-12 (copia de seguridad). RF-11 (Spotify) reactivado el 2026-12-16 por la vía MusicBrainz (ADR-009).
 > Revisión 2026-12-15: RF-10 (el visor se abre con «Ver en 3D» desde la ficha de un disco guardado; disco en 2D si el móvil no puede con el 3D); RF-14 (token de Discogs de cada usuario, ADR-006); RNF-02 ajustado a 100–200 discos; logo definitivo (§5); la app pasa a llamarse BiblioVinilos, como en la etiqueta del logo; RF-07: la barra inferior vuelve a la lista; RF-08: borrar desde la ficha; RF-10: varios discos en el visor; RF-13: Ajustes concretado; RF-15: exportar la Wishlist a PDF.
 
 ## 0. Reglas de colección (resueltas en P-03/P-04)
@@ -77,7 +77,7 @@ Mostrar toda la información disponible:
 - Indicador de si ya está en Biblioteca o Wishlist.
 - Enlace "Ver en Discogs/MusicBrainz" (fuente de los datos).
 - Si los datos vienen de Discogs, aviso "Data provided by Discogs" enlazado a la página de la edición en discogs.com (términos de la API, ADR-005).
-- Reservar espacio en el diseño para el futuro enlace a Spotify (RF-11, aplazado), sin mostrarlo.
+- Botón «Abrir en Spotify» (RF-11).
 
 ### RF-05 · Añadir a la Biblioteca
 ```gherkin
@@ -206,17 +206,57 @@ Escenario: Móvil que no puede con el 3D
   Y un aviso de que en este móvil no hay vista 3D
 ```
 
-### RF-11 · Enlace a Spotify — ⏸️ APLAZADO (fuera de v1)
-> Motivo: el tier Personal de la API de Spotify exige que el propietario de la app tenga Spotify Premium, y no se dispone de él. Se conserva la definición para retomarla más adelante. No implementar.
+### RF-11 · Enlace a Spotify
+> Revisión 2026-12-16: reactivado. El enlace sale de MusicBrainz, sin la API de Spotify (que exige Premium al propietario), ADR-009. Solo interesa llegar al álbum; que se pueda reproducir depende de la cuenta de Spotify de cada persona, y la app no lo comprueba.
 
-Orden de resolución (cuando se retome):
-1. Enlace al **álbum** en Spotify, si se encuentra con coincidencia fiable.
-2. Si no, enlace al **artista**.
-3. Si no, **sin enlace** (no se muestra el botón, sin mensajes de error).
-
+- La ficha (RF-04) muestra siempre el botón **«Abrir en Spotify»**.
+- Al pulsarlo:
+  1. Si se conoce el **álbum** en Spotify, se abre el álbum.
+  2. Si no, se abre una **búsqueda en Spotify** con el artista y el título (decisión del propietario, 2026-12-16).
+- Cómo se busca el álbum en MusicBrainz, en este orden, quedándose con el primero que sirva:
+  1. Si la edición viene de MusicBrainz, su propio álbum (release group).
+  2. Si viene de Discogs, el álbum o la edición de MusicBrainz enlazados a su página de Discogs (master o edición).
+  3. Por código de barras de la edición.
+  4. Por artista y título, solo con **coincidencia fiable**.
+  - Del álbum encontrado vale el enlace de Spotify de cualquiera de sus ediciones (MusicBrainz suele guardarlo en la edición digital, no en la de vinilo).
 - Coincidencia fiable = artista y título normalizados coinciden (sin acentos, mayúsculas ni sufijos tipo "(Remastered)", "Deluxe Edition").
-- El resultado se guarda con la edición para no repetir la búsqueda; se reintenta si la última comprobación fue fallida y tiene más de 30 días.
-- Al pulsar, abre la app de Spotify si está instalada; si no, el navegador.
+- Si la edición está en una lista, el resultado se guarda con ella para no repetir la búsqueda; si no se encontró, se vuelve a buscar cuando la última comprobación tenga más de 30 días.
+- Sin conexión, o si MusicBrainz no responde, el botón abre la búsqueda en Spotify, sin mensaje de error, y no se guarda nada (se volverá a intentar la próxima vez).
+- Se abre la app de Spotify si está instalada; si no, el navegador.
+
+```gherkin
+Escenario: Álbum encontrado
+  Dado una edición cuyo álbum tiene enlace de Spotify en MusicBrainz
+  Cuando pulso "Abrir en Spotify" en su ficha
+  Entonces se abre ese álbum en Spotify
+
+Escenario: Álbum no encontrado
+  Dado una edición cuyo álbum no tiene enlace de Spotify en MusicBrainz
+  Cuando pulso "Abrir en Spotify"
+  Entonces se abre la búsqueda de Spotify con el artista y el título
+
+Escenario: Coincidencia no fiable
+  Dado una edición sin código de barras que MusicBrainz no reconoce
+  Y la búsqueda por artista y título devuelve otro título
+  Cuando pulso "Abrir en Spotify"
+  Entonces se abre la búsqueda de Spotify, no ese otro álbum
+
+Escenario: Resultado guardado
+  Dado una edición de mi Biblioteca cuyo enlace ya se buscó
+  Cuando vuelvo a abrir su ficha
+  Entonces no se consulta MusicBrainz otra vez
+
+Escenario: Reintento pasados 30 días
+  Dado una edición de mi Biblioteca cuyo álbum no se encontró hace más de 30 días
+  Cuando abro su ficha
+  Entonces se vuelve a buscar en MusicBrainz
+
+Escenario: Sin conexión
+  Dado que no hay conexión
+  Cuando pulso "Abrir en Spotify"
+  Entonces se abre la búsqueda de Spotify sin mensaje de error
+  Y no se guarda el resultado
+```
 
 ### RF-12 · Copia de seguridad — ⏸️ APLAZADO (fuera de v1)
 > Decisión del propietario (P-06): por ahora no se implementa ningún mecanismo de copia de seguridad. Riesgo aceptado: si se pierde o se cambia el móvil, o se desinstala la app, la colección se pierde. Se conserva la definición para retomarla. No implementar.
@@ -394,7 +434,6 @@ Paleta de partida (ajustable):
 - Ordenación o agrupación por género o estilo (P-05).
 - Copia de seguridad (RF-12, aplazado por decisión del propietario).
 - Otros idiomas distintos del español (P-11).
-- Enlace a Spotify (RF-11, aplazado hasta disponer de Premium o de otra vía viable).
 - Sincronización entre dispositivos y nube propia.
 - Publicación en stores (C-03, permanente).
 - Precios/valoración de mercado, compraventa.

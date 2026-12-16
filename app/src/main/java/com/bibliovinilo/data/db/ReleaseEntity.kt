@@ -42,4 +42,8 @@ data class ReleaseEntity(
     @ColumnInfo(name = "images_json") val imagesJson: String? = null,
     @ColumnInfo(name = "raw_json") val rawJson: String? = null,
     @ColumnInfo(name = "fetched_at") val fetchedAt: Long,
+    /** Enlace del álbum en Spotify (RF-11); nulo si no se encontró o no se ha buscado. */
+    @ColumnInfo(name = "spotify_album_url") val spotifyAlbumUrl: String? = null,
+    /** Última búsqueda del enlace de Spotify (epoch ms); nula si nunca se buscó (RF-11). */
+    @ColumnInfo(name = "spotify_checked_at") val spotifyCheckedAt: Long? = null,
 )

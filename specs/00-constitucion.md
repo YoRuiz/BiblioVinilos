@@ -4,6 +4,7 @@
 > Revisión 2 (2026-12-14): solo Android; integración con Spotify aplazada.
 > Revisión 3 (2026-12-14): P-05 admite las métricas de uso que ML Kit envía a Google desde el escáner (decisión del propietario, ADR-004).
 > Revisión 4 (2026-12-15): el APK se puede pasar a amigos; cada persona usa su propio token de Discogs (decisión del propietario, ADR-006).
+> Revisión 5 (2026-12-16): se reactiva el enlace a Spotify, obtenido de MusicBrainz sin la API de Spotify (decisión del propietario, ADR-009).
 
 ## Identidad
 

@@ -13,6 +13,8 @@ import kotlinx.coroutines.NonCancellable
 import com.bibliovinilo.domain.catalog.CatalogException
 import com.bibliovinilo.domain.catalog.CatalogProvider
 import com.bibliovinilo.domain.catalog.ReleaseDetail
+import com.bibliovinilo.domain.spotify.SpotifyLink
+import com.bibliovinilo.domain.spotify.SpotifyLinkResolver
 import com.bibliovinilo.ui.search.SearchFailure
 import com.bibliovinilo.ui.search.toFailure
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,6 +34,10 @@ sealed interface ReleaseDetailState {
         val status: ListStatus = ListStatus.NONE,
         /** Guardando la edición y su portada: los botones de añadir se desactivan. */
         val saving: Boolean = false,
+        /** Adónde lleva «Abrir en Spotify»; nulo mientras se busca (RF-11). */
+        val spotify: SpotifyLink? = null,
+        /** Se pulsó «Abrir en Spotify» antes de tener el enlace: se abrirá en cuanto llegue. */
+        val openingSpotify: Boolean = false,
     ) : ReleaseDetailState
     data class Failed(val reason: SearchFailure) : ReleaseDetailState
 }
@@ -49,6 +55,7 @@ class ReleaseDetailViewModel @Inject constructor(
     private val catalog: CatalogProvider,
     private val collection: CollectionStatusReader,
     private val actions: CollectionActions,
+    private val spotifyLinks: SpotifyLinkResolver,
 ) : ViewModel() {
 
     private val externalId: String = requireNotNull(savedStateHandle.get<String>("externalId")) { "Falta la edición" }
@@ -60,6 +67,37 @@ class ReleaseDetailViewModel @Inject constructor(
     val message: StateFlow<DetailMessage?> = _message.asStateFlow()
 
     private var statusJob: Job? = null
+
+    private val _openUrl = MutableStateFlow<String?>(null)
+
+    /** URL que la pantalla debe abrir una vez (Spotify, RF-11). */
+    val openUrl: StateFlow<String?> = _openUrl.asStateFlow()
+
+    /** RF-11: abre el álbum o la búsqueda; si aún se está buscando el enlace, en cuanto llegue. */
+    fun openSpotify() {
+        val loaded = _state.value as? ReleaseDetailState.Loaded ?: return
+        val link = loaded.spotify
+        if (link != null) _openUrl.value = link.url
+        else _state.update { (it as? ReleaseDetailState.Loaded)?.copy(openingSpotify = true) ?: it }
+    }
+
+    fun urlOpened() {
+        _openUrl.value = null
+    }
+
+    private fun resolveSpotify(detail: ReleaseDetail) = viewModelScope.launch {
+        val link = try {
+            spotifyLinks.resolve(detail)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            // Fallo inesperado (p. ej. de la base de datos): la búsqueda siempre sirve (RF-11).
+            SpotifyLink.searchFor(detail)
+        }
+        val waiting = (_state.value as? ReleaseDetailState.Loaded)?.openingSpotify == true
+        _state.update { (it as? ReleaseDetailState.Loaded)?.copy(spotify = link, openingSpotify = false) ?: it }
+        if (waiting) _openUrl.value = link.url
+    }
 
     private val _confirmingRemoval = MutableStateFlow(false)
 
@@ -160,6 +198,7 @@ class ReleaseDetailViewModel @Inject constructor(
                 return@launch
             }
             _state.value = ReleaseDetailState.Loaded(detail)
+            resolveSpotify(detail)
             statusJob?.cancel()
             statusJob = launch {
                 collection.observeStatus(detail.source, detail.externalId).collect { status ->

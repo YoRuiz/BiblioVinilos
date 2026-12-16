@@ -154,6 +154,8 @@
     <string name="release_show_less">Mostrar menos</string>
     <string name="release_read_more">Leer más</string>
     <string name="release_view_on">Ver en %1$s</string>
+    <string name="release_open_spotify">Abrir en Spotify</string>
+    <string name="release_spotify_finding">Buscando en Spotify…</string>
     <string name="source_discogs" translatable="false">Discogs</string>
     <string name="source_musicbrainz" translatable="false">MusicBrainz</string>
 

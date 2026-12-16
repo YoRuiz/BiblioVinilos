@@ -14,6 +14,9 @@ import com.bibliovinilo.domain.catalog.CatalogSourceId
 import com.bibliovinilo.domain.catalog.PageToken
 import com.bibliovinilo.domain.catalog.ReleaseDetail
 import com.bibliovinilo.ui.search.SearchFailure
+import com.bibliovinilo.domain.spotify.SpotifyLink
+import com.bibliovinilo.domain.spotify.SpotifyLinkResolver
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -96,8 +99,40 @@ class ReleaseDetailViewModelTest {
 
     private val actions = FakeActions()
 
+    /** El enlace de Spotify llega cuando el test lo decide; mientras, la ficha no lo tiene (RF-11). */
+    private val spotifyLink = CompletableDeferred<SpotifyLink>()
+    private val spotify = SpotifyLinkResolver { spotifyLink.await() }
+
     private fun viewModel(catalog: CatalogProvider) =
-        ReleaseDetailViewModel(SavedStateHandle(mapOf("externalId" to "9287809")), catalog, reader, actions)
+        ReleaseDetailViewModel(SavedStateHandle(mapOf("externalId" to "9287809")), catalog, reader, actions, spotify)
+
+    // RF-11 · Escenario: Álbum encontrado
+    @Test
+    fun `open in Spotify opens the album once it is known`() {
+        val vm = viewModel(FakeCatalog(detail = detail))
+        val album = SpotifyLink.Album("https://open.spotify.com/album/4LH4d3cOWNNsVw41Gqt2kv")
+        spotifyLink.complete(album)
+        assertEquals(album, (vm.state.value as ReleaseDetailState.Loaded).spotify)
+
+        vm.openSpotify()
+        assertEquals(album.url, vm.openUrl.value)
+        vm.urlOpened()
+        assertEquals(null, vm.openUrl.value)
+    }
+
+    // RF-11 · Escenario: Álbum no encontrado (pulsado antes de terminar la búsqueda)
+    @Test
+    fun `tapping before the link is known waits and then opens it`() {
+        val vm = viewModel(FakeCatalog(detail = detail))
+        vm.openSpotify()
+        assertEquals(true, (vm.state.value as ReleaseDetailState.Loaded).openingSpotify)
+        assertEquals(null, vm.openUrl.value)
+
+        val search = SpotifyLink.Search("https://open.spotify.com/search/Pink%20Floyd%20The%20Dark%20Side%20Of%20The%20Moon")
+        spotifyLink.complete(search)
+        assertEquals(search.url, vm.openUrl.value)
+        assertEquals(false, (vm.state.value as ReleaseDetailState.Loaded).openingSpotify)
+    }
 
     @Test
     fun `the record sheet shows whether the edition is already in a list`() {
